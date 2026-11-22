@@ -5,16 +5,23 @@ using System.Reflection;
 namespace Extenso.Mapping;
 
 /// <summary>
-/// Provides expression type mapper.
+/// Rewrites a LINQ expression tree by substituting types from a caller-supplied map.
 /// </summary>
 public static class ExpressionTypeMapper
 {
     /// <summary>
-    /// Replaces the types.
+    /// Returns a copy of <paramref name="expression"/> in which types present in <paramref name="replacements"/> are substituted.
     /// </summary>
-    /// <param name="expression">The expression.</param>
-    /// <param name="replacements">The replacements.</param>
-    /// <returns>The types.</returns>
+    /// <param name="expression">The expression to rewrite.</param>
+    /// <param name="replacements">The map from original type to replacement type. Generic arguments are substituted when any argument is mapped.</param>
+    /// <returns>The rewritten expression, or <see langword="null"/> when <paramref name="expression"/> is <see langword="null"/>.</returns>
+    /// <remarks>
+    /// Members and constructors are resolved by name on the replacement type, and the lookup is case-sensitive.
+    /// Nested member bindings and list bindings are not rewritten.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">A generic type, member, property, or constructor cannot be replaced.</exception>
+    /// <exception cref="NotImplementedException">The expression contains a nested member binding or a list binding.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The expression contains a member binding of an unknown kind.</exception>
     public static Expression ReplaceTypes(Expression expression, IDictionary<Type, Type> replacements)
     {
         var newExpression = new TypeReplacementVisitor(replacements).Visit(expression);

@@ -4,56 +4,62 @@ using System.Reflection;
 namespace Extenso.KendoGridBinder.Containers;
 
 /// <summary>
-/// Represents the filter object.
+/// One Kendo filter comparison, or a pair of comparisons joined by <see cref="Logic"/>.
 /// </summary>
+/// <remarks>
+/// <see cref="GetExpression1{TEntity}"/> and <see cref="GetExpression2{TEntity}"/> recognize the operators eq, neq, contains, doesnotcontain, startswith, endswith, gte, gt, lte, and lt.
+/// Any other operator produces an empty string. The match is case-sensitive.
+/// String fields are always compared with ToLower, the value is quoted and lowercased, and a null check is added. <see cref="IgnoreCase1"/> and <see cref="IgnoreCase2"/> are not read.
+/// <see cref="DateTime"/> values are parsed with the en-US culture after any GMT suffix is removed, and only the date is emitted. A value that is not a date in that culture throws <see cref="FormatException"/>.
+/// </remarks>
 public class FilterObject
 {
     /// <summary>
-    /// Gets or sets the field1.
+    /// Gets or sets the field name for the first comparison.
     /// </summary>
     public string Field1 { get; set; }
     /// <summary>
-    /// Gets or sets the operator1.
+    /// Gets or sets the Kendo operator for the first comparison, such as eq or contains.
     /// </summary>
     public string Operator1 { get; set; }
     /// <summary>
-    /// Gets or sets the value1.
+    /// Gets or sets the comparison value for the first field, as text.
     /// </summary>
     public string Value1 { get; set; }
     /// <summary>
-    /// Gets or sets the ignore case1.
+    /// Gets or sets the ignore-case flag carried from the Kendo filter for the first comparison. Expression generation does not read it.
     /// </summary>
     public string IgnoreCase1 { get; set; }
 
     /// <summary>
-    /// Gets or sets the field2.
+    /// Gets or sets the field name for the second comparison. <see cref="IsConjugate"/> is <see langword="true"/> when this is not <see langword="null"/>.
     /// </summary>
     public string Field2 { get; set; }
     /// <summary>
-    /// Gets or sets the operator2.
+    /// Gets or sets the Kendo operator for the second comparison.
     /// </summary>
     public string Operator2 { get; set; }
     /// <summary>
-    /// Gets or sets the value2.
+    /// Gets or sets the comparison value for the second field, as text.
     /// </summary>
     public string Value2 { get; set; }
     /// <summary>
-    /// Gets or sets the ignore case2.
+    /// Gets or sets the ignore-case flag carried from the Kendo filter for the second comparison. Expression generation does not read it.
     /// </summary>
     public string IgnoreCase2 { get; set; }
 
     /// <summary>
-    /// Gets or sets the logic.
+    /// Gets or sets the combinator that joins the two comparisons when this filter is a pair, such as and or or.
     /// </summary>
     public string Logic { get; set; }
 
     /// <summary>
-    /// Gets a value indicating whether this instance is conjugate.
+    /// Gets a value indicating whether this filter contains a second comparison.
     /// </summary>
     public bool IsConjugate => Field2 != null;
 
     /// <summary>
-    /// Gets the logic token.
+    /// Gets the dynamic LINQ operator for <see cref="Logic"/>: &amp;&amp; when the logic is and, || when it is or, and <see langword="null"/> for any other value.
     /// </summary>
     public string LogicToken => Logic switch
     {
@@ -86,17 +92,17 @@ public class FilterObject
     }
 
     /// <summary>
-    /// Gets the expression1.
+    /// Builds the dynamic LINQ predicate for the first comparison, using the property types of <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <typeparam name="TEntity">The type of the entity.</typeparam>
-    /// <returns>The expression1.</returns>
+    /// <typeparam name="TEntity">The entity whose property types decide how <see cref="Value1"/> is formatted.</typeparam>
+    /// <returns>A parenthesized dynamic LINQ comparison, or an empty string when <see cref="Operator1"/> is not recognized.</returns>
     public string GetExpression1<TEntity>() => GetExpression<TEntity>(Field1, Operator1, Value1, IgnoreCase1);
 
     /// <summary>
-    /// Gets the expression2.
+    /// Builds the dynamic LINQ predicate for the second comparison, using the property types of <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <typeparam name="TEntity">The type of the entity.</typeparam>
-    /// <returns>The expression2.</returns>
+    /// <typeparam name="TEntity">The entity whose property types decide how <see cref="Value2"/> is formatted.</typeparam>
+    /// <returns>A parenthesized dynamic LINQ comparison, or an empty string when <see cref="Operator2"/> is not recognized.</returns>
     public string GetExpression2<TEntity>() => GetExpression<TEntity>(Field2, Operator2, Value2, IgnoreCase2);
 
     private string GetExpression<TEntity>(string field, string op, string param, string ignoreCase)

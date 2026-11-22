@@ -12,34 +12,38 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace Extenso.AspNetCore.Mvc.Rendering;
 
 /// <summary>
-/// Specifies the page target.
+/// Specifies the HTML <c>target</c> attribute written by <see cref="HtmlHelperExtensions"/> link helpers.
 /// </summary>
 public enum PageTarget : byte
 {
     /// <summary>
-    /// The default value.
+    /// Omits the <c>target</c> attribute.
     /// </summary>
     Default = 0,
+
     /// <summary>
-    /// The blank value.
+    /// Writes <c>target="_blank"</c>.
     /// </summary>
     Blank = 1,
+
     /// <summary>
-    /// The parent value.
+    /// Writes <c>target="_parent"</c>.
     /// </summary>
     Parent = 2,
+
     /// <summary>
-    /// The self value.
+    /// Writes <c>target="_self"</c>.
     /// </summary>
     Self = 3,
+
     /// <summary>
-    /// The top value.
+    /// Writes <c>target="_top"</c>.
     /// </summary>
     Top = 4
 }
 
 /// <summary>
-/// Provides extension methods for HTML helpers.
+/// Provides <see cref="IHtmlHelper"/> extensions that render images, lists, check boxes, tables, and culture or time-zone drop-downs.
 /// </summary>
 public static class HtmlHelperExtensions
 {
@@ -48,14 +52,15 @@ public static class HtmlHelperExtensions
         #region Images
 
         /// <summary>
-        /// Gets the embedded image.
+        /// Renders an <c>img</c> whose source is a Base64 data URL for an embedded assembly resource.
         /// </summary>
-        /// <param name="url">The URL.</param>
-        /// <param name="assembly">The assembly.</param>
-        /// <param name="resourceName">The resource name.</param>
-        /// <param name="alt">The alt.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The embedded image.</returns>
+        /// <param name="url">The URL helper used to resolve the image address. The data URL is passed through <see cref="IUrlHelper.Content(string)"/>.</param>
+        /// <param name="assembly">The assembly that contains the manifest resource.</param>
+        /// <param name="resourceName">The manifest resource name.</param>
+        /// <param name="alt">The <c>alt</c> text. An empty or <see langword="null"/> value omits the attribute.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>A self-closing <c>img</c> element.</returns>
+        /// <remarks>The data URL media type is always <c>image/jpg</c>, regardless of the resource's actual format.</remarks>
         public IHtmlContent EmbeddedImage(IUrlHelper url, Assembly assembly, string resourceName, string alt, object htmlAttributes = null)
         {
             string base64 = string.Empty;
@@ -71,13 +76,13 @@ public static class HtmlHelperExtensions
         }
 
         /// <summary>
-        /// Gets the image.
+        /// Renders a self-closing <c>img</c> element.
         /// </summary>
-        /// <param name="url">The URL.</param>
-        /// <param name="src">The src.</param>
-        /// <param name="alt">The alt.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The image.</returns>
+        /// <param name="url">The URL helper used to resolve <paramref name="src"/> with <see cref="IUrlHelper.Content(string)"/>.</param>
+        /// <param name="src">The image address, including an app-relative path such as <c>~/images/logo.png</c>.</param>
+        /// <param name="alt">The <c>alt</c> text. An empty or <see langword="null"/> value omits the attribute.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>The <c>img</c> element.</returns>
         public IHtmlContent Image(IUrlHelper url, string src, string alt, object htmlAttributes = null)
         {
             var builder = new TagBuilder("img")
@@ -97,16 +102,16 @@ public static class HtmlHelperExtensions
         }
 
         /// <summary>
-        /// Gets the image link.
+        /// Renders an <c>a</c> element whose content is an image.
         /// </summary>
-        /// <param name="url">The URL.</param>
-        /// <param name="src">The src.</param>
-        /// <param name="alt">The alt.</param>
-        /// <param name="href">The href.</param>
-        /// <param name="aHtmlAttributes">The a HTML attributes.</param>
-        /// <param name="imgHtmlAttributes">The img HTML attributes.</param>
-        /// <param name="target">The target.</param>
-        /// <returns>The image link.</returns>
+        /// <param name="url">The URL helper used to resolve <paramref name="src"/>.</param>
+        /// <param name="src">The image address.</param>
+        /// <param name="alt">The image <c>alt</c> text.</param>
+        /// <param name="href">The link address written to <c>href</c>. It is not passed through <see cref="IUrlHelper.Content(string)"/>.</param>
+        /// <param name="aHtmlAttributes">Attributes for the <c>a</c> element, or <see langword="null"/>.</param>
+        /// <param name="imgHtmlAttributes">Attributes for the <c>img</c> element, or <see langword="null"/>.</param>
+        /// <param name="target">The browsing context for the link. <see cref="PageTarget.Default"/> omits <c>target</c>.</param>
+        /// <returns>The <c>a</c> element.</returns>
         public IHtmlContent ImageLink(IUrlHelper url, string src, string alt, string href, object aHtmlAttributes = null, object imgHtmlAttributes = null, PageTarget target = PageTarget.Default)
         {
             var builder = new TagBuilder("a");
@@ -132,15 +137,15 @@ public static class HtmlHelperExtensions
         #endregion Images
 
         /// <summary>
-        /// Gets the numbers drop down.
+        /// Renders a drop-down whose options are the integers from <paramref name="min"/> through <paramref name="max"/>, inclusive.
         /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="min">The min.</param>
-        /// <param name="max">The max.</param>
-        /// <param name="selected">The selected.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The numbers drop down.</returns>
+        /// <param name="name">The form field name.</param>
+        /// <param name="min">The first integer option.</param>
+        /// <param name="max">The last integer option.</param>
+        /// <param name="selected">The selected integer, or <see langword="null"/> to leave the selection to the empty option.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>The drop-down rendered by <see cref="IHtmlHelper.DropDownList"/>.</returns>
         public IHtmlContent NumbersDropDown(string name, int min, int max, int? selected = null, string emptyText = null, object htmlAttributes = null)
         {
             var numbers = new List<int>();
@@ -157,11 +162,11 @@ public static class HtmlHelperExtensions
         #region Other
 
         /// <summary>
-        /// Gets the file upload.
+        /// Renders a self-closing <c>input type="file"</c>.
         /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The file upload.</returns>
+        /// <param name="name">The <c>name</c> and the source of the <c>id</c>. An empty name omits the <c>name</c> attribute. Invalid id characters are replaced with underscores.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>The file input.</returns>
         public IHtmlContent FileUpload(string name, object htmlAttributes = null)
         {
             var builder = new TagBuilder("input")
@@ -182,14 +187,12 @@ public static class HtmlHelperExtensions
         }
 
         /// <summary>
-        /// <para>Serializes the given item as JSON and returns a JavaScript statement assigning the JSON to a variable with given name.</para>
-        /// <para>Use inside &lt;script&gt; tag</para>
+        /// Returns a JavaScript statement that assigns the JSON for <paramref name="item"/> to a <c>const</c> named <paramref name="name"/>.
         /// </summary>
-        /// <typeparam name="TEntity"></typeparam>
-        /// <param name="html"></param>
-        /// <param name="name"></param>
-        /// <param name="item"></param>
-        /// <returns></returns>
+        /// <typeparam name="TEntity">The type of the value to serialize.</typeparam>
+        /// <param name="name">The JavaScript identifier. It is inserted as written and is not encoded.</param>
+        /// <param name="item">The value to serialize.</param>
+        /// <returns>An <see cref="IHtmlContent"/> containing <c>const {name} = {json};</c>, intended for use inside a <c>script</c> element.</returns>
         public IHtmlContent JsonObject<TEntity>(string name, TEntity item) => new HtmlString($"const {name} = {item.JsonSerialize()};");
 
         #endregion Other
@@ -267,17 +270,20 @@ public static class HtmlHelperExtensions
         //}
 
         /// <summary>
-        /// Checks the box list.
+        /// Renders a checkbox for each item in <paramref name="selectList"/>.
         /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="selectList">The select list.</param>
-        /// <param name="selectedValues">The selected values.</param>
-        /// <param name="labelHtmlAttributes">The label HTML attributes.</param>
-        /// <param name="checkboxHtmlAttributes">The checkbox HTML attributes.</param>
-        /// <param name="inputInsideLabel">The input inside label.</param>
-        /// <param name="wrapInDiv">The wrap in div.</param>
-        /// <param name="wrapperHtmlAttributes">The wrapper HTML attributes.</param>
-        /// <returns>The box list.</returns>
+        /// <param name="name">The form field name. It is expanded with the current template prefix.</param>
+        /// <param name="selectList">The options. A <see langword="null"/> or empty sequence returns an empty HTML string.</param>
+        /// <param name="selectedValues">The option values that are checked, compared with <see cref="SelectListItem.Value"/>.</param>
+        /// <param name="labelHtmlAttributes">Attributes for each <c>label</c>, or <see langword="null"/>.</param>
+        /// <param name="checkboxHtmlAttributes">Attributes for each checkbox, or <see langword="null"/>.</param>
+        /// <param name="inputInsideLabel"><see langword="true"/> to place the checkbox inside its <c>label</c>.</param>
+        /// <param name="wrapInDiv"><see langword="true"/> to wrap each checkbox in a <c>div</c>.</param>
+        /// <param name="wrapperHtmlAttributes">Attributes for that <c>div</c>. <see langword="null"/> uses <c>class="extenso-checkbox"</c>.</param>
+        /// <returns>The checkbox markup. Each input uses the field name, and its id is the sanitized field id plus a zero-based index.</returns>
+        /// <remarks>
+        /// When the first item exposes a category, items are grouped under a <c>label</c> with class <c>checkbox-list-group-label</c>.
+        /// </remarks>
         public IHtmlContent CheckBoxList(
             string name,
             IEnumerable<SelectListItem> selectList,
@@ -363,12 +369,13 @@ public static class HtmlHelperExtensions
         #endregion CheckBoxList
 
         /// <summary>
-        /// Gets the table.
+        /// Renders an HTML table with one column per public instance property of <typeparamref name="T"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="items">The items.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The table.</returns>
+        /// <typeparam name="T">The row type.</typeparam>
+        /// <param name="items">The rows to render.</param>
+        /// <param name="htmlAttributes">Attributes for the <c>table</c> element, or <see langword="null"/>.</param>
+        /// <returns>A <c>table</c> whose header cells are the property names split into words and whose cells are each property's <see cref="object.ToString"/> result.</returns>
+        /// <remarks>A <see langword="null"/> property value throws <see cref="NullReferenceException"/>.</remarks>
         public IHtmlContent Table<T>(IEnumerable<T> items, object htmlAttributes = null)
         {
             var builder = new FluentTagBuilder("table")
@@ -410,15 +417,15 @@ public static class HtmlHelperExtensions
     extension<TModel>(IHtmlHelper<TModel> html)
     {
         /// <summary>
-        /// Gets the numbers drop down for.
+        /// Renders a drop-down for <paramref name="expression"/> whose options are the integers from <paramref name="min"/> through <paramref name="max"/>, inclusive.
         /// </summary>
-        /// <typeparam name="TValue">The type of the value.</typeparam>
-        /// <param name="expression">The expression.</param>
-        /// <param name="min">The min.</param>
-        /// <param name="max">The max.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The numbers drop down for.</returns>
+        /// <typeparam name="TValue">The property type.</typeparam>
+        /// <param name="expression">The model property that receives the selected integer.</param>
+        /// <param name="min">The first integer option.</param>
+        /// <param name="max">The last integer option.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>The drop-down. The current model value is selected.</returns>
         public IHtmlContent NumbersDropDownFor<TValue>(Expression<Func<TModel, TValue>> expression, int min, int max, string emptyText = null, object htmlAttributes = null)
         {
             var func = expression.Compile();
@@ -510,17 +517,19 @@ public static class HtmlHelperExtensions
         //}
 
         /// <summary>
-        /// Checks the box list for.
+        /// Renders a checkbox for each item in <paramref name="selectList"/>, bound to <paramref name="expression"/>.
         /// </summary>
-        /// <typeparam name="TProperty">The type of the property.</typeparam>
-        /// <param name="expression">The expression.</param>
-        /// <param name="selectList">The select list.</param>
-        /// <param name="labelHtmlAttributes">The label HTML attributes.</param>
-        /// <param name="checkboxHtmlAttributes">The checkbox HTML attributes.</param>
-        /// <param name="inputInsideLabel">The input inside label.</param>
-        /// <param name="wrapInDiv">The wrap in div.</param>
-        /// <param name="wrapperHtmlAttributes">The wrapper HTML attributes.</param>
-        /// <returns>The box list for.</returns>
+        /// <typeparam name="TProperty">The element type of the model collection.</typeparam>
+        /// <param name="expression">The model collection whose values are checked. Each value is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="selectList">The options.</param>
+        /// <param name="labelHtmlAttributes">Attributes for each <c>label</c>, or <see langword="null"/>.</param>
+        /// <param name="checkboxHtmlAttributes">Attributes for each checkbox, or <see langword="null"/>.</param>
+        /// <param name="inputInsideLabel"><see langword="true"/> to place the checkbox inside its <c>label</c>.</param>
+        /// <param name="wrapInDiv"><see langword="true"/> to wrap each checkbox in a <c>div</c>.</param>
+        /// <param name="wrapperHtmlAttributes">Attributes for that <c>div</c>. <see langword="null"/> uses <c>class="extenso-checkbox"</c>.</param>
+        /// <returns>The checkbox markup.</returns>
+        /// <remarks>When the first item exposes a category, each group is introduced with a <c>strong</c> element.</remarks>
+        /// <exception cref="ArgumentNullException"><paramref name="selectList"/> is <see langword="null"/>.</exception>
         public IHtmlContent CheckBoxListFor<TProperty>(
             Expression<Func<TModel, IEnumerable<TProperty>>> expression,
             IEnumerable<SelectListItem> selectList,
@@ -614,13 +623,13 @@ public static class HtmlHelperExtensions
         #region Cultures
 
         /// <summary>
-        /// Gets the cultures drop down list.
+        /// Renders a drop-down of specific cultures, ordered by display name.
         /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="selectedValue">The selected value.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <returns>The cultures drop down list.</returns>
+        /// <param name="name">The form field name.</param>
+        /// <param name="selectedValue">The selected <see cref="CultureInfo.Name"/>, or <see langword="null"/>.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <returns>The drop-down. Option values are culture names and option text is <see cref="CultureInfo.DisplayName"/>.</returns>
         public IHtmlContent CulturesDropDownList(
             string name, string selectedValue = null, object htmlAttributes = null, string emptyText = null)
         {
@@ -638,12 +647,12 @@ public static class HtmlHelperExtensions
         }
 
         /// <summary>
-        /// Gets the cultures drop down list for.
+        /// Renders a culture drop-down for <paramref name="expression"/>.
         /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <returns>The cultures drop down list for.</returns>
+        /// <param name="expression">The model property that stores a <see cref="CultureInfo.Name"/>.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <returns>The drop-down. Options are the specific cultures, ordered by display name, and the current model value is selected.</returns>
         public IHtmlContent CulturesDropDownListFor(
             Expression<Func<TModel, string>> expression, object htmlAttributes = null, string emptyText = null)
         {
@@ -666,13 +675,14 @@ public static class HtmlHelperExtensions
         #endregion Cultures
 
         /// <summary>
-        /// Gets the enum multi drop down list for.
+        /// Renders a multi-select list of the constants in <typeparamref name="TEnum"/> for <paramref name="expression"/>.
         /// </summary>
-        /// <typeparam name="TEnum">The type of the enum.</typeparam>
-        /// <param name="expression">The expression.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <returns>The enum multi drop down list for.</returns>
+        /// <typeparam name="TEnum">The enumeration type.</typeparam>
+        /// <param name="expression">The model collection of selected constants.</param>
+        /// <param name="emptyText">The text of an empty option, or <see langword="null"/> to omit it.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <returns>A list box. Selected values are the constants' underlying integers.</returns>
+        /// <remarks>Constants whose display order is <c>-1</c> are omitted. See <see cref="EnumExtensions"/>.</remarks>
         public IHtmlContent EnumMultiDropDownListFor<TEnum>(
             Expression<Func<TModel, IEnumerable<TEnum>>> expression,
             string emptyText = null,
@@ -696,13 +706,13 @@ public static class HtmlHelperExtensions
         #region Time Zones
 
         /// <summary>
-        /// Gets the time zones drop down list.
+        /// Renders a drop-down of the system time zones, ordered by display name.
         /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="selectedValue">The selected value.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <returns>The time zones drop down list.</returns>
+        /// <param name="name">The form field name.</param>
+        /// <param name="selectedValue">The selected <see cref="TimeZoneInfo.Id"/>, or <see langword="null"/>.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <returns>The drop-down. Option values are time-zone ids and option text is <see cref="TimeZoneInfo.DisplayName"/>.</returns>
         public IHtmlContent TimeZonesDropDownList(
             string name, string selectedValue = null, object htmlAttributes = null, string emptyText = null)
         {
@@ -720,12 +730,12 @@ public static class HtmlHelperExtensions
         }
 
         /// <summary>
-        /// Gets the time zones drop down list for.
+        /// Renders a time-zone drop-down for <paramref name="expression"/>.
         /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <param name="htmlAttributes">The HTML attributes.</param>
-        /// <param name="emptyText">The empty text.</param>
-        /// <returns>The time zones drop down list for.</returns>
+        /// <param name="expression">The model property that stores a <see cref="TimeZoneInfo.Id"/>.</param>
+        /// <param name="htmlAttributes">Additional attributes, or <see langword="null"/>.</param>
+        /// <param name="emptyText">The text of an empty option inserted at the start, or <see langword="null"/> to omit it.</param>
+        /// <returns>The drop-down. Options are the system time zones, ordered by display name, and the current model value is selected.</returns>
         public IHtmlContent TimeZonesDropDownListFor(
             Expression<Func<TModel, string>> expression, object htmlAttributes = null, string emptyText = null)
         {

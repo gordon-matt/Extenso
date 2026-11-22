@@ -4,29 +4,33 @@ using Extenso.Windows.Forms.Win32;
 namespace Extenso.Windows.Forms;
 
 /// <summary>
-/// Provides extension methods for web browsers.
+/// Provides extension methods that capture a <see cref="WebBrowser"/> document as a bitmap.
 /// </summary>
 public static class WebBrowserExtensions
 {
     extension(WebBrowser webBrowser)
     {
         /// <summary>
-        /// Gets the screenshot.
+        /// Captures the loaded document as a bitmap.
         /// </summary>
-        /// <returns>The screenshot.</returns>
+        /// <returns>A new bitmap of the document. The caller owns the bitmap and should dispose it.</returns>
         public Bitmap GetScreenshot() => webBrowser.GetScreenshot(null);
 
         /// <summary>
-        /// Gets the screenshot.
+        /// Captures the loaded document as a bitmap.
         /// </summary>
-        /// <param name="size">The size.</param>
-        /// <returns>The screenshot.</returns>
+        /// <param name="size">This value is not applied. The image uses the document body, expanded so that neither side is smaller than the primary screen.</param>
+        /// <returns>A new bitmap of the document. The caller owns the bitmap and should dispose it.</returns>
+        /// <remarks>
+        /// Call this method on the thread that created the browser. The browser must already have a loaded document.
+        /// The capture temporarily removes the browser from its parent, turns scroll bars off, and restores the parent, dock, and scroll bars afterward.
+        /// </remarks>
         public Bitmap GetScreenshot(Size? size) => webBrowser.GenerateScreenshot(size);
 
         /// <summary>
-        /// Saves the screenshot.
+        /// Saves a capture of the loaded document to a file, choosing the image format from the file extension.
         /// </summary>
-        /// <param name="fileName">The file name.</param>
+        /// <param name="fileName">The path of the file to create. The directory is created when it does not exist.</param>
         public void SaveScreenshot(string fileName)
         {
             new DirectoryInfo(Path.GetDirectoryName(fileName)).EnsureExists();
@@ -35,10 +39,10 @@ public static class WebBrowserExtensions
         }
 
         /// <summary>
-        /// Saves the screenshot.
+        /// Saves a capture of the loaded document to a file in the specified image format.
         /// </summary>
-        /// <param name="fileName">The file name.</param>
-        /// <param name="imageFormat">The image format.</param>
+        /// <param name="fileName">The path of the file to create. The directory is created when it does not exist.</param>
+        /// <param name="imageFormat">The format used to encode the bitmap.</param>
         public void SaveScreenshot(string fileName, ImageFormat imageFormat)
         {
             new DirectoryInfo(Path.GetDirectoryName(fileName)).EnsureExists();
@@ -47,10 +51,10 @@ public static class WebBrowserExtensions
         }
 
         /// <summary>
-        /// Saves the screenshot.
+        /// Saves a capture of the loaded document to a file, choosing the image format from the file extension.
         /// </summary>
-        /// <param name="fileName">The file name.</param>
-        /// <param name="size">The size.</param>
+        /// <param name="fileName">The path of the file to create. The directory is created when it does not exist.</param>
+        /// <param name="size">This value is not applied. The image uses the document body, expanded so that neither side is smaller than the primary screen.</param>
         public void SaveScreenshot(string fileName, Size? size)
         {
             new DirectoryInfo(Path.GetDirectoryName(fileName)).EnsureExists();
@@ -59,11 +63,11 @@ public static class WebBrowserExtensions
         }
 
         /// <summary>
-        /// Saves the screenshot.
+        /// Saves a capture of the loaded document to a file in the specified image format.
         /// </summary>
-        /// <param name="fileName">The file name.</param>
-        /// <param name="size">The size.</param>
-        /// <param name="imageFormat">The image format.</param>
+        /// <param name="fileName">The path of the file to create. The directory is created when it does not exist.</param>
+        /// <param name="size">This value is not applied. The image uses the document body, expanded so that neither side is smaller than the primary screen.</param>
+        /// <param name="imageFormat">The format used to encode the bitmap.</param>
         public void SaveScreenshot(string fileName, Size? size, ImageFormat imageFormat)
         {
             new DirectoryInfo(Path.GetDirectoryName(fileName)).EnsureExists();

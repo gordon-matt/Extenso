@@ -9,28 +9,33 @@ using Microsoft.EntityFrameworkCore;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the read only mapped entity framework repository.
+/// An <see cref="IReadOnlyMappedRepository{TModel, TEntity}"/> that reads entities with Entity Framework Core and maps them to models.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TModel">The model type returned to callers.</typeparam>
+/// <typeparam name="TEntity">The entity type stored in the database. It must implement <see cref="IEntity"/>.</typeparam>
+/// <remarks>
+/// Each operation creates a <see cref="DbContext"/> from <see cref="IDbContextFactory"/> and disposes that context when the operation completes.
+/// <see cref="OpenConnection"/> keeps its context alive until the returned connection is disposed.
+/// Queries built from <see cref="SearchOptions{TEntity}"/> are not tracked.
+/// </remarks>
 public class ReadOnlyMappedEntityFrameworkRepository<TModel, TEntity> : IReadOnlyMappedRepository<TModel, TEntity>, IEntityFrameworkRepository
     where TModel : class
     where TEntity : class, IEntity
 {
     /// <summary>
-    /// The context factory.
+    /// The factory that creates a <see cref="DbContext"/> for each operation.
     /// </summary>
     protected IDbContextFactory contextFactory;
     /// <summary>
-    /// The mapper.
+    /// The mapper that converts between <typeparamref name="TEntity"/> and <typeparamref name="TModel"/>.
     /// </summary>
     protected readonly IEntityModelMapper<TEntity, TModel> mapper;
 
     /// <summary>
-    /// Initializes a new instance of the ReadOnlyMappedEntityFrameworkRepository class.
+    /// Initializes a new instance of the <see cref="ReadOnlyMappedEntityFrameworkRepository{TModel, TEntity}"/> class.
     /// </summary>
-    /// <param name="contextFactory">The context factory.</param>
-    /// <param name="mapper">The mapper.</param>
+    /// <param name="contextFactory">The factory that creates a <see cref="DbContext"/> for each operation.</param>
+    /// <param name="mapper">The mapper that converts between <typeparamref name="TEntity"/> and <typeparamref name="TModel"/>.</param>
     public ReadOnlyMappedEntityFrameworkRepository(
         IDbContextFactory contextFactory,
         IEntityModelMapper<TEntity, TModel> mapper)
@@ -64,12 +69,7 @@ public class ReadOnlyMappedEntityFrameworkRepository<TModel, TEntity> : IReadOnl
         return new MappedEntityFrameworkRepositoryConnection<TEntity, TModel>(otherConnection.Context, mapper, false);
     }
 
-    /// <summary>
-    /// Gets the stream.
-    /// </summary>
-    /// <param name="options">The options.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>The stream.</returns>
+    /// <inheritdoc/>
     public virtual async IAsyncEnumerable<TModel> StreamAsync(
         SearchOptions<TEntity> options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -388,11 +388,11 @@ public class ReadOnlyMappedEntityFrameworkRepository<TModel, TEntity> : IReadOnl
     }
 
     /// <summary>
-    /// Applies the mandatory filters.
+    /// Adds filters that every query for this repository must include.
     /// </summary>
-    /// <param name="predicate">The predicate to apply.</param>
-    /// <param name="filters">The filters.</param>
-    /// <returns>The mandatory filters.</returns>
+    /// <param name="predicate">The filter already built from <see cref="SearchOptions{TEntity}.Query"/>, or a match-all filter when that query is <see langword="null"/>.</param>
+    /// <param name="filters">The values from <see cref="SearchOptions{TEntity}.MandatoryFilters"/>.</param>
+    /// <returns><paramref name="predicate"/> unchanged. A derived repository overrides this method to combine <paramref name="filters"/> into the filter.</returns>
     protected virtual Expression<Func<TEntity, bool>> ApplyMandatoryFilters(Expression<Func<TEntity, bool>> predicate, IDictionary<string, object> filters) => predicate;
 
     private static IQueryable<T> ApplyPaging<T>(IQueryable<T> query, SearchOptions<TEntity> options)

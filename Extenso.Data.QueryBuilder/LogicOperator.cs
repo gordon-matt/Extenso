@@ -6,16 +6,23 @@
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Represents logic operators for chaining WHERE and HAVING clauses together in a statement
+/// Specifies how a <c>WHERE</c> or <c>HAVING</c> condition is combined with the previous condition.
 /// </summary>
 public enum LogicOperator : byte
 {
     /// <summary>
-    /// The and value.
+    /// Combines this condition with the previous one using <c>AND</c>.
     /// </summary>
+    /// <remarks>
+    /// The first condition in a statement is written with no leading <c>AND</c>.
+    /// </remarks>
     And = 0,
+
     /// <summary>
-    /// The or value.
+    /// Combines this condition with the previous one using <c>OR</c>.
     /// </summary>
+    /// <remarks>
+    /// The first condition in a statement is written with no leading <c>OR</c>.
+    /// </remarks>
     Or = 1
 }

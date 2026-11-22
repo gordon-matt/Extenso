@@ -58,9 +58,9 @@ public static class ObjectExtensions
         }
 
         /// <summary>
-        /// Returns the value of the property specified by the given System.Reflection.PropertyInfo for obj.
+        /// Returns the value of the property specified by the given <see cref="PropertyInfo"/> for obj.
         /// </summary>
-        /// <param name="property">The System.Reflection.PropertyInfo to get the value for.</param>
+        /// <param name="property">The <see cref="PropertyInfo"/> to get the value for.</param>
         /// <returns>The value of the specified property for obj.</returns>
         public object GetPropertyValue(PropertyInfo property) => property.GetValue(source, null);
 
@@ -87,7 +87,7 @@ public static class ObjectExtensions
         /// Invokes the extension method with the given name in the given assembly, using the specified parameters.
         /// Use this if your return type is NOT a collection; otherwise use InvokeExtensionMethodForCollection().
         /// </summary>
-        /// <param name="extensionsAssembly">The System.Reflection.Assembly wherein to find the extension method.</param>
+        /// <param name="extensionsAssembly">The <see cref="Assembly"/> wherein to find the extension method.</param>
         /// <param name="methodName">The name of the extension method to find in extensionsAssembly.</param>
         /// <param name="parameters">
         /// An argument list for the invoked extension method. This is an array of objects
@@ -128,7 +128,7 @@ public static class ObjectExtensions
         /// Invokes the extension method with the given name in the given assembly, using the specified parameters.
         /// Use this if your return type is a collection; otherwise use InvokeExtensionMethod().
         /// </summary>
-        /// <param name="extensionsAssembly">The System.Reflection.Assembly wherein to find the extension method.</param>
+        /// <param name="extensionsAssembly">The <see cref="Assembly"/> wherein to find the extension method.</param>
         /// <param name="methodName">The name of the extension method to find in extensionsAssembly.</param>
         /// <param name="parameters">
         /// An argument list for the invoked extension method. This is an array of objects
@@ -289,7 +289,7 @@ public static class ObjectExtensions
             SetPropertyValue(source, source.GetType().GetTypeInfo().GetProperty(propertyName), value);
 
         /// <summary>
-        /// Sets the value of the property specified by the given System.Reflection.PropertyInfo for obj.
+        /// Sets the value of the property specified by the given <see cref="PropertyInfo"/> for obj.
         /// </summary>
         /// <param name="property">The name of the property to set the value for.</param>
         /// <param name="value">The value to assign to the property.</param>

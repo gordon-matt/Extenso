@@ -6,15 +6,15 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder.ModelBinder;
 
 /// <summary>
-/// Provides filter helper.
+/// Reads a Kendo UI grid filter from a query string or from JSON stored in that query string.
 /// </summary>
 public static class FilterHelper
 {
     /// <summary>
-    /// Parses the value.
+    /// Parses the filter from <paramref name="queryString"/>.
     /// </summary>
-    /// <param name="queryString">The query string.</param>
-    /// <returns>The filter object wrapper.</returns>
+    /// <param name="queryString">The Kendo query values. A non-empty filter entry is JSON; otherwise indexed filter keys are read when filter[logic] is present.</param>
+    /// <returns>The parsed filter, or <see langword="null"/> when no filter is present or the filter entry is empty.</returns>
     public static FilterObjectWrapper Parse(NameValueCollection queryString)
     {
         // If there is a filter query parameter, try to parse the value as json
@@ -80,10 +80,10 @@ public static class FilterHelper
     */
 
     /// <summary>
-    /// Maps the root filter.
+    /// Converts a JSON filter tree into the wrapper the grid applies as a where clause.
     /// </summary>
-    /// <param name="mainFilter">The main filter.</param>
-    /// <returns>The root filter.</returns>
+    /// <param name="mainFilter">The root filter. A child whose <see cref="Filter.Logic"/> is and or or becomes one pair, using that child's first and last nested filters.</param>
+    /// <returns>A wrapper with the root logic and one <see cref="FilterObject"/> per child, or <see langword="null"/> when <paramref name="mainFilter"/> is <see langword="null"/>.</returns>
     public static FilterObjectWrapper MapRootFilter(Filter mainFilter)
     {
         if (mainFilter != null)
@@ -130,10 +130,10 @@ public static class FilterHelper
 
     // "filter":{"logic":"and","filters":[{"field":"LastName","operator":"contains","value":"s"}]}
     /// <summary>
-    /// Gets the filter objects.
+    /// Deserializes a Kendo filter JSON object and converts it with <see cref="MapRootFilter"/>.
     /// </summary>
-    /// <param name="filterAsJson">The filter as JSON.</param>
-    /// <returns>The filter objects.</returns>
+    /// <param name="filterAsJson">The JSON object for one filter, including its logic and nested filters.</param>
+    /// <returns>The converted filter, or <see langword="null"/> when the JSON deserializes to <see langword="null"/>.</returns>
     public static FilterObjectWrapper GetFilterObjects(string filterAsJson)
     {
         var parseResult = JsonConvert.DeserializeObject<Filter>(filterAsJson);

@@ -3,9 +3,7 @@
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Internal class that represents the layout of a DataGridViewRadioButtonCell cell.
-/// It tracks the first displayed item index, the number of displayed items,
-/// scrolling information and various location/size information.
+/// Tracks the radio buttons, scroll buttons, and item range currently laid out for a <see cref="DataGridViewRadioButtonCell"/>.
 /// </summary>
 internal class DataGridViewRadioButtonCellLayout
 {
@@ -21,7 +19,7 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Boundaries of the cell content defined as the radio buttons of the displayed items.
+    /// Gets or sets the bounds of the radio buttons for the displayed items.
     /// </summary>
     public Rectangle ContentBounds
     {
@@ -30,12 +28,12 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Number of displayed items (includes potential partially displayed one).
+    /// Gets or sets the number of displayed items, including an item that is only partly visible.
     /// </summary>
     public int DisplayedItemsCount { get; set; }
 
     /// <summary>
-    /// Location of the Down scroll button.
+    /// Gets or sets the location of the down scroll button.
     /// </summary>
     public Point DownButtonLocation
     {
@@ -44,12 +42,12 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Index of the first displayed item.
+    /// Gets or sets the index of the first displayed item.
     /// </summary>
     public int FirstDisplayedItemIndex { get; set; }
 
     /// <summary>
-    /// Location of the top most displayed item.
+    /// Gets or sets the location of the topmost displayed item.
     /// </summary>
     public Point FirstDisplayedItemLocation
     {
@@ -58,7 +56,7 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Size of the radio button glyphs.
+    /// Gets or sets the size of the radio-button glyphs.
     /// </summary>
     public Size RadioButtonsSize
     {
@@ -67,7 +65,7 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Size of the scroll buttons.
+    /// Gets or sets the size of the scroll buttons.
     /// </summary>
     public Size ScrollButtonsSize
     {
@@ -76,17 +74,17 @@ internal class DataGridViewRadioButtonCellLayout
     }
 
     /// <summary>
-    /// Indicates whether the scroll buttons need to be shown or not.
+    /// Gets or sets a value indicating whether the scroll buttons are shown.
     /// </summary>
     public bool ScrollingNeeded { get; set; }
 
     /// <summary>
-    /// Number of totally displayed items.
+    /// Gets or sets the number of items that are fully visible.
     /// </summary>
     public int TotallyDisplayedItemsCount { get; set; }
 
     /// <summary>
-    /// Location of the Up scroll button.
+    /// Gets or sets the location of the up scroll button.
     /// </summary>
     public Point UpButtonLocation
     {

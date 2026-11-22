@@ -4,7 +4,7 @@ using System.IO.Compression;
 namespace Extenso.IO;
 
 /// <summary>
-/// Provides a set of static methods for querying and manipulating instances of System.IO.FileInfo.
+/// Provides a set of static methods for querying and manipulating instances of <see cref="FileInfo"/>.
 /// </summary>
 public static class FileInfoExtensions
 {
@@ -82,7 +82,7 @@ public static class FileInfoExtensions
         /// <summary>
         /// Gets the file size and includes the unit of measurement suffix.
         /// </summary>
-        /// <returns>A System.String representing the size of the file.</returns>
+        /// <returns>A <see cref="string"/> representing the size of the file.</returns>
         /// <example><code>string size = new FileInfo(path).FileSize();</code></example>
         public string FileSize()
         {
@@ -104,19 +104,19 @@ public static class FileInfoExtensions
         /// <summary>
         /// Gets the file size in GigaBytes
         /// </summary>
-        /// <returns>A System.Double representing the size of the file in GB.</returns>
+        /// <returns>A <see cref="long"/> representing the size of the file in GB.</returns>
         public long FileSizeInGigaBytes() => source.FileSizeInMegaBytes() / 1024;
 
         /// <summary>
         /// Gets the file size in KiloBytes
         /// </summary>
-        /// <returns>A System.Double representing the size of the file in KB.</returns>
+        /// <returns>A <see cref="long"/> representing the size of the file in KB.</returns>
         public long FileSizeInKiloBytes() => source.Length / 1024;
 
         /// <summary>
         /// Gets the file size in MegaBytes
         /// </summary>
-        /// <returns>A System.Double representing the size of the file in MB.</returns>
+        /// <returns>A <see cref="long"/> representing the size of the file in MB.</returns>
         public long FileSizeInMegaBytes() => source.FileSizeInKiloBytes() / 1024;
 
         /// <summary>

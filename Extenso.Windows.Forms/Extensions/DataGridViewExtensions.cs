@@ -1,19 +1,21 @@
 ﻿namespace Extenso.Windows.Forms;
 
 /// <summary>
-/// Provides extension methods for data grid views.
+/// Provides extension methods for <see cref="DataGridView"/> and <see cref="DataGridViewColumn"/>.
 /// </summary>
 public static class DataGridViewExtensions
 {
     extension(DataGridView dataGridView)
     {
         /// <summary>
-        /// <para>Sets every column's AutoSizeMode to DataGridViewAutoSizeColumnMode.AllCells</para>
-        /// <para>If ColumnLength of column is less than 'columnLengthLimit' argument.</para>
-        /// <para>Otherwise, sets width To 'maxColumnWidth' argument</para>
+        /// Sizes each column to its cells, or caps the width when the longest value exceeds a character limit.
         /// </summary>
-        /// <param name="columnLengthLimit">Number of characters allowed for AutoSizeMode to be set to AllCells</param>
-        /// <param name="maxColumnWidth">Width to set for columns exceeding 'columnLengthLimit' argument</param>
+        /// <param name="columnLengthLimit">The maximum character length that still uses <see cref="DataGridViewAutoSizeColumnMode.AllCells"/>.</param>
+        /// <param name="maxColumnWidth">The width, in pixels, assigned to a column whose longest value is longer than <paramref name="columnLengthLimit"/>.</param>
+        /// <remarks>
+        /// A column at or under the limit gets <see cref="DataGridViewAutoSizeColumnMode.AllCells"/>.
+        /// A longer column gets <see cref="DataGridViewColumn.Width"/> set to <paramref name="maxColumnWidth"/> and keeps its current <see cref="DataGridViewColumn.AutoSizeMode"/>.
+        /// </remarks>
         public void AutoSizeColumnsWithTrim(int columnLengthLimit, int maxColumnWidth)
         {
             int columnLength;
@@ -36,10 +38,14 @@ public static class DataGridViewExtensions
     extension(DataGridViewColumn column)
     {
         /// <summary>
-        /// <para>Iterates over all rows in the DataGridView and finds the largest</para>
-        /// <para>character length for this column</para>
+        /// Finds the longest cell value in the column, measured in characters.
         /// </summary>
-        /// <returns>System.Int32 representing the max character length for this column</returns>
+        /// <returns>The largest <see cref="object.ToString"/> length among the column's cell values. The result is 0 when the grid has no rows.</returns>
+        /// <remarks>
+        /// The column must belong to a <see cref="DataGridView"/>.
+        /// Each cell's <see cref="DataGridViewCell.Value"/> is converted with <see cref="object.ToString"/>, so a <see langword="null"/> value cannot be measured.
+        /// The column header is not included.
+        /// </remarks>
         public int ColumnLength()
         {
             int length = 0;

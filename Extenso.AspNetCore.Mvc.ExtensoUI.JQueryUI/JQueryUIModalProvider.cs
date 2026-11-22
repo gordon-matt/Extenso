@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.JQueryUI;
 
 /// <summary>
-/// Represents the j query UI modal provider.
+/// Writes jQuery UI dialog markup for modals.
 /// </summary>
 public class JQueryUIModalProvider : IModalProvider
 {
@@ -14,9 +14,9 @@ public class JQueryUIModalProvider : IModalProvider
     private readonly BaseUIProvider uiProvider;
 
     /// <summary>
-    /// Initializes a new instance of the JQueryUIModalProvider class.
+    /// Initializes the provider with the UI provider that queues the dialog script.
     /// </summary>
-    /// <param name="uiProvider">The UI provider.</param>
+    /// <param name="uiProvider">The provider whose <see cref="BaseUIProvider.Scripts"/> collection receives the initialization script.</param>
     public JQueryUIModalProvider(BaseUIProvider uiProvider)
     {
         this.uiProvider = uiProvider;
@@ -25,10 +25,10 @@ public class JQueryUIModalProvider : IModalProvider
     #region IModalProvider Members
 
     /// <summary>
-    /// Begins the modal.
+    /// Writes the opening <c>div</c> for a jQuery UI dialog, sets its <c>title</c> attribute to <c>Modal Dialog</c>, and queues <c>dialog</c> with <c>modal</c> <c>true</c> for <see cref="Modal.Id"/>.
     /// </summary>
-    /// <param name="modal">The modal.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="modal">The modal whose attributes are written on the <c>div</c> and whose <c>id</c> selects the widget.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginModal(Modal modal, TextWriter writer)
     {
         modalId = modal.Id;
@@ -49,11 +49,13 @@ $@"$(""#{modalId}"").dialog({{
     }
 
     /// <summary>
-    /// Begins the modal section panel.
+    /// Writes the opening <c>div</c> for a dialog section.
+    /// A header writes a <c>div</c> with class <c>modal-header</c>, a body writes a <c>div</c> with class <c>modal-body</c>, and a footer writes a <c>div</c> with class <c>modal-footer</c>.
+    /// When <paramref name="title"/> is not <see langword="null"/> or empty, queues a script that sets the dialog element's <c>title</c> attribute to <paramref name="title"/>.
     /// </summary>
-    /// <param name="section">The section.</param>
-    /// <param name="writer">The writer.</param>
-    /// <param name="title">The title.</param>
+    /// <param name="section">The section to open.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="title">The dialog title passed to the queued script. The section markup does not include this text.</param>
     public void BeginModalSectionPanel(ModalSection section, TextWriter writer, string title = null)
     {
         if (!string.IsNullOrEmpty(title))
@@ -75,26 +77,27 @@ $@"$(""#{modalId}"").dialog({{
     }
 
     /// <summary>
-    /// Performs the end modal operation.
+    /// Writes the closing <c>div</c> tag for the dialog opened by <see cref="BeginModal"/>.
     /// </summary>
-    /// <param name="modal">The modal.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="modal">The modal being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndModal(Modal modal, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end modal section panel operation.
+    /// Writes the closing <c>div</c> tag for the section opened by <see cref="BeginModalSectionPanel"/>.
     /// </summary>
-    /// <param name="section">The section.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="section">The section being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndModalSectionPanel(ModalSection section, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Gets the modal launch button.
+    /// Returns a <c>button</c> with <c>type</c> <c>button</c>, classes <c>ui-button</c>, <c>ui-widget</c>, and <c>ui-corner-all</c>, and <c>id</c> <paramref name="modalId"/> plus <c>-launch-button</c>.
+    /// Queues a click script that calls <c>dialog</c> with <c>open</c>. The element text is <paramref name="text"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal launch button.</returns>
+    /// <param name="modalId">The identifier of the dialog to open.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes. This implementation does not apply them.</param>
+    /// <returns>The launch button.</returns>
     public IHtmlContent ModalLaunchButton(string modalId, string text, object htmlAttributes = null)
     {
         var builder = new FluentTagBuilder("button")
@@ -113,12 +116,13 @@ $@"$('#{modalId}-launch-button')
     }
 
     /// <summary>
-    /// Gets the modal close button.
+    /// Returns a <c>button</c> with <c>type</c> <c>button</c>, classes <c>ui-button</c>, <c>ui-widget</c>, and <c>ui-corner-all</c>, and <c>id</c> <paramref name="modalId"/> plus <c>-close-button</c>.
+    /// Queues a click script that calls <c>dialog</c> with <c>close</c>. The element text is <paramref name="text"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal close button.</returns>
+    /// <param name="modalId">The identifier of the dialog to close.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes. This implementation does not apply them.</param>
+    /// <returns>The close button.</returns>
     public IHtmlContent ModalCloseButton(string modalId, string text, object htmlAttributes = null)
     {
         var builder = new FluentTagBuilder("button")

@@ -3,9 +3,12 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the tabs builder.
+/// Writes a <see cref="Tabs"/> element, its header tabs, and the panels opened inside its <see langword="using"/> block.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TModel">The type of the view model.</typeparam>
+/// <remarks>
+/// Construction opens the tab header. Call <see cref="Tab"/> for each tab before calling <see cref="BeginPanel"/>. Panels are opened in that same order, and the first tab is the active tab.
+/// </remarks>
 public class TabsBuilder<TModel> : BuilderBase<TModel, Tabs>
 {
     private bool isHeaderClosed;
@@ -25,9 +28,13 @@ public class TabsBuilder<TModel> : BuilderBase<TModel, Tabs>
     }
 
     /// <summary>
-    /// Begins the panel.
+    /// Opens the next tab panel in the order established by <see cref="Tab"/>.
     /// </summary>
-    /// <returns>The panel.</returns>
+    /// <returns>The panel scope to dispose when the panel content is complete.</returns>
+    /// <exception cref="InvalidOperationException">No tab was added with <see cref="Tab"/>.</exception>
+    /// <remarks>
+    /// The first call also writes the tab content wrapper and marks that panel active. Later calls write inactive panels.
+    /// </remarks>
     public TabPanel BeginPanel()
     {
         writingContent = true;
@@ -65,7 +72,9 @@ public class TabsBuilder<TModel> : BuilderBase<TModel, Tabs>
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Closes the tab header when it is still open, then writes the tab set's closing markup.
+    /// </summary>
     public override void Dispose()
     {
         CloseHeader();
@@ -76,10 +85,15 @@ public class TabsBuilder<TModel> : BuilderBase<TModel, Tabs>
     }
 
     /// <summary>
-    /// Performs the tab operation.
+    /// Writes one tab header and queues its panel.
     /// </summary>
-    /// <param name="label">The label.</param>
-    /// <param name="id">The identifier.</param>
+    /// <param name="label">The visible text of the tab.</param>
+    /// <param name="id">The identifier of the panel this tab activates.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="label"/> or <paramref name="id"/> is <see langword="null"/>, empty, or whitespace.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="BeginPanel"/> has already been called.</exception>
+    /// <remarks>
+    /// The first tab is written as the active tab. Each later tab is inactive.
+    /// </remarks>
     public void Tab(string label, string id)
     {
         if (string.IsNullOrWhiteSpace(label))

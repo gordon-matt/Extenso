@@ -10,8 +10,11 @@ public static class HttpClientExtensions
         /// <summary>
         /// Returns a data URL for the specified requestUri. This can be used to download and embed images, for example.
         /// </summary>
-        /// <param name="requestUri">The URI</param>
-        /// <returns>A data URL. Example: "data:[<mediatype>];base64,&lt;data&gt;"</returns>
+        /// <param name="requestUri">The URI of the resource to download.</param>
+        /// <returns>A data URL. Example: <c>data:[media type];base64,data</c>.</returns>
+        /// <remarks>
+        /// The media type comes from the response content type. <see cref="HttpResponseMessage.EnsureSuccessStatusCode"/> throws when the response is not successful, and a response with no content type throws <see cref="NullReferenceException"/>.
+        /// </remarks>
         public async Task<string> GetBase64DataUrlAsync(string requestUri)
         {
             using var response = await httpClient.GetAsync(requestUri);

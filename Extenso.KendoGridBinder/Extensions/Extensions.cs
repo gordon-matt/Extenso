@@ -18,11 +18,13 @@ internal static class Extensions
     extension(DynamicClass self)
     {
         /// <summary>
-        /// Combines the property into a list
-        /// new(\"First\" as field__First, \"Last\" as field__Last) ==> Dictionary[string, string]
+        /// Splits a dynamic property into items whose child names use a prefix, two underscores, and a field name.
         /// </summary>
-        /// <param name="propertyName">Name of the property.</param>
-        /// <returns></returns>
+        /// <param name="propertyName">The name of the dynamic property to read, such as Aggregates.</param>
+        /// <returns>
+        /// One item per child property whose name contains __. The prefix is the text before the separator and the field name is the text after it.
+        /// Returns an empty sequence when this instance or <paramref name="propertyName"/> is missing.
+        /// </returns>
         public IEnumerable<DataItem> GetDataItems(string propertyName)
         {
             var propertyInfo = self?.GetType().GetTypeInfo().GetProperty(propertyName);
@@ -45,10 +47,13 @@ internal static class Extensions
         }
 
         /// <summary>
-        /// Gets the aggregate properties and stores them into a Dictionary object.
-        /// Property is defined as : {aggregate}__{field name}  Example : count__Firstname
+        /// Groups the Aggregates dynamic property by field name.
         /// </summary>
-        /// <returns>Dictionary</returns>
+        /// <returns>
+        /// A dictionary keyed by field name. Each value is a dictionary of aggregate name to calculated value,
+        /// read from properties named aggregate__field, such as count__Firstname.
+        /// An empty dictionary is returned when Aggregates is missing.
+        /// </returns>
         public object GetAggregatesAsDictionary()
         {
             var dataItems = self.GetDataItems("Aggregates");

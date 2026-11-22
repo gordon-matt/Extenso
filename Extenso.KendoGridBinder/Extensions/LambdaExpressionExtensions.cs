@@ -4,18 +4,21 @@ using System.Reflection;
 namespace Extenso.KendoGridBinder.Extensions;
 
 /// <summary>
-/// Provides extension methods for lambda expressions.
+/// Provides extension methods that retype a <see cref="LambdaExpression"/> as <see cref="Expression{TDelegate}"/>.
 /// </summary>
 public static class LambdaExpressionExtensions
 {
     extension(LambdaExpression expression)
     {
         /// <summary>
-        /// http://blog.cincura.net/232247-casting-expression-func-tentity-tproperty-to-expression-func-tentity-object/
+        /// Returns this lambda as <see cref="Expression{TDelegate}"/> of <typeparamref name="T"/> and <typeparamref name="TProperty"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the entity.</typeparam>
-        /// <typeparam name="TProperty">The type of the property.</typeparam>
-        /// <returns>Expression{Func{T, TProperty}}</returns>
+        /// <typeparam name="T">The type of the lambda parameter the caller expects.</typeparam>
+        /// <typeparam name="TProperty">The type the body should return.</typeparam>
+        /// <returns>
+        /// The same body and parameters when the body is a reference type.
+        /// When the body is a value type, a conversion to <typeparamref name="TProperty"/> is inserted.
+        /// </returns>
         public Expression<Func<T, TProperty>> ToTypedExpression<T, TProperty>()
         {
             var propertyType = expression.Body.Type;
@@ -26,10 +29,10 @@ public static class LambdaExpressionExtensions
         }
 
         /// <summary>
-        /// Converts LambdaExpression to a typed expression (Expression{Func{T, object}}).
+        /// Returns this lambda as a function of <typeparamref name="T"/> that returns <see cref="object"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the entity.</typeparam>
-        /// <returns>Expression{Func{T, object}}</returns>
+        /// <typeparam name="T">The type of the lambda parameter the caller expects.</typeparam>
+        /// <returns>The retyped lambda. A value-type body is boxed.</returns>
         public Expression<Func<T, object>> ToTypedExpression<T>() => expression.ToTypedExpression<T, object>();
     }
 }

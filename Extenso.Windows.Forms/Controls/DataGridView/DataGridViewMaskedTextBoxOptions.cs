@@ -16,12 +16,13 @@
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Represents the data grid view masked text box options.
+/// Stores the foreground color applied when a masked editing control adopts a cell style.
 /// </summary>
 public class DataGridViewMaskedTextBoxOptions
 {
     /// <summary>
-    /// The fore clr.
+    /// Holds the foreground color that <see cref="DataGridViewMaskedTextBoxEditingControl"/> applies instead of the cell style's foreground color.
     /// </summary>
+    /// <remarks><see cref="DataGridViewMaskedTextBoxColumn.ForeColor"/> writes this field.</remarks>
     public static Color foreClr;
 }

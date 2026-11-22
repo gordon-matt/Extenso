@@ -8,23 +8,23 @@ namespace Extenso.Data.SqlClient;
 
 // TODO: Use parameterized queries to prevent the risk of SQL injection attacks. Do the same everywhere else as well..
 /// <summary>
-/// Provides extension methods for SQL connections.
+/// Provides extension methods for bulk insert and SQL Server schema queries on a <see cref="SqlConnection"/>.
 /// </summary>
 public static class SqlConnectionExtensions
 {
     extension(SqlConnection connection)
     {
         /// <summary>
-        /// Asynchronously copies all rows in the supplied collection to a table on the server specified by destinationTableName.
+        /// Copies <paramref name="batch"/> into <paramref name="destinationTableName"/> with <see cref="SqlBulkCopy"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of batch.</typeparam>
-        /// <param name="batch">The data you wish to bulk insert.</param>
-        /// <param name="destinationTableName">Name of the destination table on the server.</param>
+        /// <typeparam name="T">The type of each row. Public instance properties become the source columns.</typeparam>
+        /// <param name="batch">The rows to insert. They are converted to a <see cref="DataTable"/>, including nullable value types.</param>
+        /// <param name="destinationTableName">The destination table name passed to <see cref="SqlBulkCopy.DestinationTableName"/>, including a schema prefix when one is required.</param>
         /// <param name="mappings">
-        /// A collection of tuples used to map object properties to column names. (Key = Property Name, Value = Column Name).
-        /// If not supplied, then it is assumed that all column names are the same as the object property names.
+        /// Maps a property name (<c>SourceProperty</c>) to a destination column (<c>DestinationColumn</c>).
+        /// When <see langword="null"/> or empty, every public instance property is mapped to a column of the same name.
         /// </param>
-        /// <returns>A task representing the asynchronous operation.</returns>
+        /// <returns>A task that completes when <see cref="SqlBulkCopy.WriteToServerAsync(DataTable)"/> finishes.</returns>
         public async Task BulkInsertAsync<T>(
             IEnumerable<T> batch,
             string destinationTableName,
@@ -53,11 +53,18 @@ public static class SqlConnectionExtensions
         }
 
         /// <summary>
-        /// Gets the column data.
+        /// Reads column metadata for <paramref name="schema"/>.<paramref name="tableName"/> from <c>INFORMATION_SCHEMA.COLUMNS</c>.
         /// </summary>
-        /// <param name="tableName">The table name.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The column data.</returns>
+        /// <param name="tableName">The table name passed to the <c>@TableName</c> parameter.</param>
+        /// <param name="schema">The schema name passed to the <c>@SchemaName</c> parameter. The default is <c>dbo</c>.</param>
+        /// <returns>
+        /// One <see cref="ColumnInfo"/> per column, including nullability, length, precision, scale, identity, and key type.
+        /// </returns>
+        /// <remarks>
+        /// <para>A column that is a foreign key is marked <see cref="KeyType.ForeignKey"/>, then overwritten with <see cref="KeyType.PrimaryKey"/> when it is also a primary key.</para>
+        /// <para>A native type that cannot be parsed as a <see cref="SqlDbType"/> is stored as <see cref="DbType.Object"/>.</para>
+        /// <para>Opens the connection when it is closed, and closes it again only if this method opened it.</para>
+        /// </remarks>
         public ColumnInfoCollection GetColumnData(string tableName, string schema = "dbo")
         {
             const string CMD_COLUMN_INFO_FORMAT =
@@ -236,12 +243,12 @@ AND T.CONSTRAINT_SCHEMA = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the column data.
+        /// Reads column metadata for <paramref name="tableName"/> and returns only the columns named in <paramref name="columnNames"/>.
         /// </summary>
         /// <param name="tableName">The table name.</param>
-        /// <param name="columnNames">The column names.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The column data.</returns>
+        /// <param name="columnNames">The column names to keep. Comparison is the default string comparison, which is ordinal and case-sensitive.</param>
+        /// <param name="schema">The schema name. The default is <c>dbo</c>.</param>
+        /// <returns>The matching columns, in the order returned by the schema query.</returns>
         public ColumnInfoCollection GetColumnData(string tableName, IEnumerable<string> columnNames, string schema = "dbo")
         {
             var filteredColumns = connection
@@ -254,9 +261,10 @@ AND T.CONSTRAINT_SCHEMA = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the schema names.
+        /// Gets schema names from <c>sys.schemas</c> whose <c>schema_id</c> is less than 1000, ordered by name.
         /// </summary>
-        /// <returns>The schema names.</returns>
+        /// <returns>The schema names. Built-in high-id schemas are omitted.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it.</remarks>
         public IEnumerable<string> GetSchemaNames()
         {
             const string CMD_SELECT_SCHEMA_NAMES =
@@ -295,9 +303,10 @@ ORDER BY S.[name]";
         }
 
         /// <summary>
-        /// Gets the database names.
+        /// Gets database names from <c>sys.databases</c>, ordered by name.
         /// </summary>
-        /// <returns>The database names.</returns>
+        /// <returns>The database names visible to this connection.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it.</remarks>
         public IEnumerable<string> GetDatabaseNames()
         {
             const string CMD_SELECT_DATABASE_NAMES = "SELECT NAME FROM SYS.DATABASES ORDER BY NAME";
@@ -331,11 +340,15 @@ ORDER BY S.[name]";
         }
 
         /// <summary>
-        /// Gets the foreign key data.
+        /// Reads the foreign keys of <paramref name="schema"/>.<paramref name="tableName"/> from <c>INFORMATION_SCHEMA</c>.
         /// </summary>
-        /// <param name="tableName">The table name.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The foreign key data.</returns>
+        /// <param name="tableName">The referencing table name. Foreign keys that point at this table from other tables are not returned.</param>
+        /// <param name="schema">The foreign-key constraint schema. The default is <c>dbo</c>.</param>
+        /// <returns>
+        /// One <see cref="ForeignKeyInfo"/> per foreign-key column. <see cref="ForeignKeyInfo.PrimaryKeyName"/> is empty because the query does not select it.
+        /// <see cref="ForeignKeyInfo.ForeignKeyName"/> is the constraint name.
+        /// </returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it.</remarks>
         public ForeignKeyInfoCollection GetForeignKeyData(string tableName, string schema = "dbo")
         {
             const string CMD_FOREIGN_KEYS_FORMAT =
@@ -410,11 +423,12 @@ ORDER BY 1,2,3,4";
         }
 
         /// <summary>
-        /// Gets the row count.
+        /// Returns <c>COUNT(*)</c> for <paramref name="schema"/>.<paramref name="tableName"/>.
         /// </summary>
-        /// <param name="schema">The schema.</param>
-        /// <param name="tableName">The table name.</param>
-        /// <returns>The row count.</returns>
+        /// <param name="schema">The schema name. It is quoted with <see cref="SqlCommandBuilder.QuoteIdentifier(string)"/>.</param>
+        /// <param name="tableName">The table name. It is quoted with <see cref="SqlCommandBuilder.QuoteIdentifier(string)"/>.</param>
+        /// <returns>The number of rows.</returns>
+        /// <remarks>Uses <see cref="DbConnectionExtensions"/>, which opens a closed connection and leaves it open.</remarks>
         public int GetRowCount(string schema, string tableName)
         {
             using var commandBuilder = new SqlCommandBuilder();
@@ -422,11 +436,12 @@ ORDER BY 1,2,3,4";
         }
 
         /// <summary>
-        /// Get table names for all schemas in the specified database.
+        /// Gets table names for every schema in <paramref name="databaseName"/>, qualified as <c>schema.name</c>.
         /// </summary>
-        /// <param name="databaseName"></param>
-        /// <param name="includeViews"></param>
-        /// <returns></returns>
+        /// <param name="databaseName">The database selected with <c>USE</c>. When <see langword="null"/> or empty, the connection's current database is used.</param>
+        /// <param name="includeViews"><see langword="true"/> to include views in the same list. <c>sysdiagrams</c> is always excluded.</param>
+        /// <returns>The table names, ordered by name. View names are included only when <paramref name="includeViews"/> is <see langword="true"/>.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it. <c>USE</c> changes the connection's current database.</remarks>
         public IEnumerable<string> GetTableNames(string databaseName = null, bool includeViews = false)
         {
             if (string.IsNullOrEmpty(databaseName))
@@ -482,12 +497,13 @@ ORDER BY [name]";
         }
 
         /// <summary>
-        /// Get table names for a specific schema in the database.
+        /// Gets unqualified table names in <paramref name="schema"/>.
         /// </summary>
-        /// <param name="databaseName"></param>
-        /// <param name="schema"></param>
-        /// <param name="includeViews"></param>
-        /// <returns></returns>
+        /// <param name="schema">The schema compared with <c>SCHEMA_NAME(schema_id)</c>. The value is passed as a parameter.</param>
+        /// <param name="databaseName">The database selected with <c>USE</c>. When <see langword="null"/> or empty, the connection's current database is used.</param>
+        /// <param name="includeViews"><see langword="true"/> to include views. <c>sysdiagrams</c> is always excluded.</param>
+        /// <returns>The table names, without a schema prefix, ordered by name.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it. <c>USE</c> changes the connection's current database.</remarks>
         public IEnumerable<string> GetTableNamesForSchema(string schema, string databaseName = null, bool includeViews = false)
         {
             if (string.IsNullOrEmpty(databaseName))
@@ -554,10 +570,11 @@ ORDER BY [name]";
         }
 
         /// <summary>
-        /// Get view names for all schemas in the specified database.
+        /// Gets view names for every schema in <paramref name="databaseName"/>, qualified as <c>schema.name</c>.
         /// </summary>
-        /// <param name="databaseName"></param>
-        /// <returns></returns>
+        /// <param name="databaseName">The database selected with <c>USE</c>. When <see langword="null"/> or empty, the connection's current database is used.</param>
+        /// <returns>The view names, ordered by name. <c>sysdiagrams</c> is excluded.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it. <c>USE</c> changes the connection's current database.</remarks>
         public IEnumerable<string> GetViewNames(string databaseName = null)
         {
             if (string.IsNullOrEmpty(databaseName))
@@ -604,11 +621,12 @@ ORDER BY [name]";
         }
 
         /// <summary>
-        /// Get view names for a specific schema in the database.
+        /// Gets unqualified view names in <paramref name="schema"/>.
         /// </summary>
-        /// <param name="schema"></param>
-        /// <param name="databaseName"></param>
-        /// <returns></returns>
+        /// <param name="schema">The schema compared with <c>SCHEMA_NAME(schema_id)</c>. The value is passed as a parameter.</param>
+        /// <param name="databaseName">The database selected with <c>USE</c>. When <see langword="null"/> or empty, the connection's current database is used.</param>
+        /// <returns>The view names, without a schema prefix, ordered by name. <c>sysdiagrams</c> is excluded.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it. <c>USE</c> changes the connection's current database.</remarks>
         public IEnumerable<string> GetViewNamesForSchema(string schema, string databaseName = null)
         {
             if (string.IsNullOrEmpty(databaseName))

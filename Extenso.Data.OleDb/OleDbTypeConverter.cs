@@ -4,7 +4,7 @@ using System.Data.OleDb;
 namespace Extenso.Data.OleDb;
 
 /// <summary>
-/// Provides ole database type converter.
+/// Maps <see cref="OleDbType"/> values to CLR types, <see cref="DbType"/> values, and <see cref="SqlDbType"/> values.
 /// </summary>
 public static class OleDbTypeConverter
 {
@@ -134,23 +134,44 @@ public static class OleDbTypeConverter
     }
 
     /// <summary>
-    /// Converts the value to the system type.
+    /// Returns the CLR type used for <paramref name="oleDbType"/>.
     /// </summary>
-    /// <param name="oleDbType">The ole database type.</param>
-    /// <returns>The system type.</returns>
+    /// <param name="oleDbType">The OLE DB type to convert.</param>
+    /// <returns>
+    /// The mapped <see cref="Type"/>, or <see langword="null"/> when <paramref name="oleDbType"/> is <see cref="OleDbType.Empty"/>.
+    /// </returns>
+    /// <remarks>
+    /// <see cref="OleDbType.Error"/> maps to <see cref="Exception"/>. <see cref="OleDbType.Filetime"/> maps to <see cref="DateTime"/>.
+    /// <see cref="OleDbType.IDispatch"/>, <see cref="OleDbType.IUnknown"/>, <see cref="OleDbType.PropVariant"/>, and <see cref="OleDbType.Variant"/> map to <see cref="object"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException"><paramref name="oleDbType"/> has no entry in the conversion table.</exception>
     public static Type ToSystemType(OleDbType oleDbType) => netTypes.Value.First(x => x.OleDbType == oleDbType).SystemType;
 
     /// <summary>
-    /// Converts the value to the database type.
+    /// Returns the <see cref="DbType"/> used for <paramref name="oleDbType"/>.
     /// </summary>
-    /// <param name="oleDbType">The ole database type.</param>
-    /// <returns>The database type.</returns>
+    /// <param name="oleDbType">The OLE DB type to convert.</param>
+    /// <returns>The mapped <see cref="DbType"/>.</returns>
+    /// <remarks>
+    /// <see cref="OleDbType.Empty"/> and <see cref="OleDbType.Error"/> map to <see cref="DbType.Object"/>.
+    /// <see cref="OleDbType.Filetime"/> maps to <see cref="DbType.UInt64"/>.
+    /// <see cref="OleDbType.TinyInt"/> maps to <see cref="DbType.SByte"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException"><paramref name="oleDbType"/> has no entry in the conversion table.</exception>
     public static DbType ToDbType(OleDbType oleDbType) => dbTypes.Value.First(x => x.OleDbType == oleDbType).DbType;
 
     /// <summary>
-    /// Converts the value to the SQL database type.
+    /// Returns the <see cref="SqlDbType"/> used for <paramref name="oleDbType"/>.
     /// </summary>
-    /// <param name="oleDbType">The ole database type.</param>
-    /// <returns>The SQL database type.</returns>
+    /// <param name="oleDbType">The OLE DB type to convert.</param>
+    /// <returns>The mapped <see cref="SqlDbType"/>.</returns>
+    /// <remarks>
+    /// <see cref="OleDbType.Empty"/> and <see cref="OleDbType.Error"/> map to <see cref="SqlDbType.Variant"/>.
+    /// <see cref="OleDbType.Filetime"/> maps to <see cref="SqlDbType.VarChar"/>.
+    /// <see cref="OleDbType.Single"/> maps to <see cref="SqlDbType.Float"/>, the same value used for <see cref="OleDbType.Double"/>.
+    /// <see cref="OleDbType.TinyInt"/> maps to <see cref="SqlDbType.TinyInt"/>.
+    /// <see cref="OleDbType.UnsignedBigInt"/> maps to <see cref="SqlDbType.BigInt"/>, <see cref="OleDbType.UnsignedInt"/> to <see cref="SqlDbType.Int"/>, <see cref="OleDbType.UnsignedSmallInt"/> to <see cref="SqlDbType.SmallInt"/>, and <see cref="OleDbType.UnsignedTinyInt"/> to <see cref="SqlDbType.TinyInt"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException"><paramref name="oleDbType"/> has no entry in the conversion table.</exception>
     public static SqlDbType ToSqlDbType(OleDbType oleDbType) => sqlDbTypes.Value.First(x => x.OleDbType == oleDbType).SqlDbType;
 }

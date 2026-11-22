@@ -4,9 +4,13 @@ using Microsoft.EntityFrameworkCore;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the entity framework repository connection.
+/// An <see cref="IRepositoryConnection{TEntity}"/> that queries one <see cref="DbContext"/> without change tracking.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TEntity">The entity type.</typeparam>
+/// <remarks>
+/// When this connection owns the context, <see cref="Dispose()"/> disposes it.
+/// A connection created to share another connection's context does not dispose that context.
+/// </remarks>
 public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepositoryConnection<TEntity>
     where TEntity : class
 {
@@ -17,18 +21,16 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
 
     #endregion Private Members
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
+    /// <inheritdoc/>
     public DbContext Context { get; }
 
     #region Constructor / Destructor
 
     /// <summary>
-    /// Initializes a new instance of the EntityFrameworkRepositoryConnection class.
+    /// Initializes a new instance of the <see cref="EntityFrameworkRepositoryConnection{TEntity}"/> class.
     /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="isContextOwner">The is context owner.</param>
+    /// <param name="context">The context to query.</param>
+    /// <param name="isContextOwner"><see langword="true"/> to dispose <paramref name="context"/> when this connection is disposed; otherwise, <see langword="false"/>.</param>
     public EntityFrameworkRepositoryConnection(DbContext context, bool isContextOwner)
     {
         this.Context = context;
@@ -36,7 +38,7 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
     }
 
     /// <summary>
-    /// Releases resources used by the EntityFrameworkRepositoryConnection class.
+    /// Finalizes this connection without disposing <see cref="Context"/>.
     /// </summary>
     ~EntityFrameworkRepositoryConnection()
     {
@@ -47,11 +49,7 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
 
     #region IRepositoryConnection<TEntity> Members
 
-    /// <summary>
-    /// Queries the value.
-    /// </summary>
-    /// <param name="includePaths">The include paths.</param>
-    /// <returns>The t entity i queryable.</returns>
+    /// <inheritdoc/>
     public virtual IQueryable<TEntity> Query(params Expression<Func<TEntity, dynamic>>[] includePaths)
     {
         var query = Context.Set<TEntity>().AsNoTracking();
@@ -64,12 +62,7 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
         return query;
     }
 
-    /// <summary>
-    /// Queries the value.
-    /// </summary>
-    /// <param name="predicate">The predicate to apply.</param>
-    /// <param name="includePaths">The include paths.</param>
-    /// <returns>The t entity i queryable.</returns>
+    /// <inheritdoc/>
     public virtual IQueryable<TEntity> Query(Expression<Func<TEntity, bool>> predicate, params Expression<Func<TEntity, dynamic>>[] includePaths)
     {
         var query = Context.Set<TEntity>().AsNoTracking().Where(predicate);
@@ -87,7 +80,7 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
     #region IDisposable Members
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Disposes <see cref="Context"/> when this connection owns it.
     /// </summary>
     public void Dispose()
     {
@@ -96,9 +89,9 @@ public class EntityFrameworkRepositoryConnection<TEntity> : IEntityFrameworkRepo
     }
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Disposes <see cref="Context"/> when this connection owns it and <paramref name="disposing"/> is <see langword="true"/>.
     /// </summary>
-    /// <param name="disposing">The disposing.</param>
+    /// <param name="disposing"><see langword="true"/> to dispose <see cref="Context"/>; <see langword="false"/> when called from the finalizer, which leaves <see cref="Context"/> alone.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (!isContextOwner)

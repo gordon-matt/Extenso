@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.KendoUI;
 
 /// <summary>
-/// Represents the kendo UI tabs provider.
+/// Writes Kendo UI TabStrip markup.
 /// </summary>
 public class KendoUITabsProvider : ITabsProvider
 {
     private readonly BaseUIProvider uiProvider;
 
     /// <summary>
-    /// Initializes a new instance of the KendoUITabsProvider class.
+    /// Initializes the provider with the UI provider that queues the TabStrip script.
     /// </summary>
-    /// <param name="uiProvider">The UI provider.</param>
+    /// <param name="uiProvider">The provider whose <see cref="BaseUIProvider.Scripts"/> collection receives the initialization script.</param>
     public KendoUITabsProvider(BaseUIProvider uiProvider)
     {
         this.uiProvider = uiProvider;
@@ -23,10 +23,10 @@ public class KendoUITabsProvider : ITabsProvider
     #region ITabsProvider Members
 
     /// <summary>
-    /// Begins the tabs.
+    /// Writes the opening <c>div</c> for a Kendo UI TabStrip and queues <c>kendoTabStrip</c> with a <c>fadeIn</c> open animation for <see cref="Tabs.Id"/>.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set whose attributes are written on the <c>div</c> and whose <c>id</c> selects the widget.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabs(Tabs tabs, TextWriter writer)
     {
         uiProvider.Scripts.Add(
@@ -47,52 +47,54 @@ $@"$('#{tabs.Id}').kendoTabStrip({{
     }
 
     /// <summary>
-    /// Begins the tabs header.
+    /// Writes an opening <c>ul</c> tag for the tab headers.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabsHeader(TextWriter writer) => writer.Write("<ul>");
 
     /// <summary>
-    /// Begins the tab content.
+    /// Writes no markup.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup. The value is not read.</param>
     public void BeginTabContent(TextWriter writer)
     {
     }
 
     /// <summary>
-    /// Begins the tab panel.
+    /// Writes an opening <c>div</c> tag for one tab panel.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="panel">The panel supplied by the builder. This implementation does not read <see cref="TabPanel.Id"/> or <see cref="TabPanel.IsActive"/>.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabPanel(TabPanel panel, TextWriter writer) => writer.Write("<div>");
 
     /// <summary>
-    /// Performs the end tab panel operation.
+    /// Writes the closing <c>div</c> tag for the panel opened by <see cref="BeginTabPanel"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabPanel(TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end tabs header operation.
+    /// Writes the closing <c>ul</c> tag for the header opened by <see cref="BeginTabsHeader"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabsHeader(TextWriter writer) => writer.Write("</ul>");
 
     /// <summary>
-    /// Performs the end tabs operation.
+    /// Writes the closing <c>div</c> tag for the tab set opened by <see cref="BeginTabs"/>.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabs(Tabs tabs, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Writes the tab.
+    /// Writes one tab header as an <c>li</c> with <c>role</c> <c>tab</c> and <c>aria-controls</c> set to <paramref name="tabId"/>.
+    /// The element text is <paramref name="label"/>.
+    /// When <paramref name="isActive"/> is <see langword="true"/>, the <c>li</c> also has class <c>k-state-active</c>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
-    /// <param name="label">The label.</param>
-    /// <param name="tabId">The tab identifier.</param>
-    /// <param name="isActive">The is active.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="label">The visible text of the tab.</param>
+    /// <param name="tabId">The value of <c>aria-controls</c>.</param>
+    /// <param name="isActive"><see langword="true"/> to add class <c>k-state-active</c>; otherwise, <see langword="false"/>.</param>
     public void WriteTab(TextWriter writer, string label, string tabId, bool isActive)
     {
         if (isActive)

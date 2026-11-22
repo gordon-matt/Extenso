@@ -6,17 +6,17 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder.ModelBinder;
 
 /// <summary>
-/// Provides aggregate helper.
+/// Reads Kendo UI grid aggregates from a query string or from JSON stored in that query string.
 /// </summary>
 public static class AggregateHelper
 {
     private static readonly Regex AggregateRegex = new(@"^aggregate\[(\d*)\]\[(field|aggregate)\]$", RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// Parses the value.
+    /// Parses the aggregates from <paramref name="queryString"/>.
     /// </summary>
-    /// <param name="queryString">The query string.</param>
-    /// <returns>The aggregate objects.</returns>
+    /// <param name="queryString">The Kendo query values. A non-empty aggregate entry is a JSON array; otherwise indexed aggregate keys supply the field and function name.</param>
+    /// <returns>The aggregates, or <see langword="null"/> when no aggregate is present, the JSON is empty, or the parsed list is empty.</returns>
     public static IEnumerable<AggregateObject> Parse(NameValueCollection queryString)
     {
         // If there is a aggregates query parameter, try to parse the value as json
@@ -38,10 +38,10 @@ public static class AggregateHelper
     }
 
     /// <summary>
-    /// Maps the value.
+    /// Returns <paramref name="aggregates"/> when it contains at least one aggregate.
     /// </summary>
-    /// <param name="aggregates">The aggregates.</param>
-    /// <returns>The aggregate objects.</returns>
+    /// <param name="aggregates">The aggregates deserialized from JSON.</param>
+    /// <returns><paramref name="aggregates"/> materialized to a list, or <see langword="null"/> when <paramref name="aggregates"/> is <see langword="null"/> or empty.</returns>
     public static IEnumerable<AggregateObject> Map(IEnumerable<AggregateObject> aggregates)
     {
         if (aggregates == null)

@@ -10,9 +10,9 @@ public static class ExceptionExtensions
     extension(Exception source)
     {
         /// <summary>
-        /// Gets the messages from the given System.Exception and every inner exception thereof.
+        /// Gets the messages from the given <see cref="Exception"/> and every inner exception thereof.
         /// </summary>
-        /// <returns>A System.String with the given exception's message and the messages of all inner exceptions on separate lines.</returns>
+        /// <returns>A <see cref="string"/> with the given exception's message and the messages of all inner exceptions on separate lines.</returns>
         public string GetMessageStack()
         {
             if (source is null)

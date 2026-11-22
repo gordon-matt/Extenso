@@ -8,45 +8,54 @@ using System.Diagnostics;
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Represents a JOIN clause to be used with SELECT statements
+/// Stores one <c>JOIN</c> for a <c>SELECT</c> statement.
 /// </summary>
+/// <remarks>
+/// The emitted condition compares <see cref="FromTable"/>.<see cref="FromColumn"/> with <see cref="ToTable"/>.<see cref="ToColumn"/>.
+/// <see cref="ToTable"/> is the table named after the join keyword.
+/// </remarks>
 [DebuggerDisplay("{JoinType} {FromTable}.{FromColumn} {ComparisonOperator} {ToTable}.{ToColumn}")]
 public struct JoinClause
 {
     /// <summary>
-    /// The join type.
+    /// Stores the join keyword to emit.
     /// </summary>
     public JoinType JoinType;
+
     /// <summary>
-    /// The from table.
+    /// Stores the table on the left side of the <c>ON</c> comparison.
     /// </summary>
     public string FromTable;
+
     /// <summary>
-    /// The from column.
+    /// Stores the column on the left side of the <c>ON</c> comparison.
     /// </summary>
     public string FromColumn;
+
     /// <summary>
-    /// The comparison operator.
+    /// Stores the comparison between <see cref="FromColumn"/> and <see cref="ToColumn"/>.
     /// </summary>
     public ComparisonOperator ComparisonOperator;
+
     /// <summary>
-    /// The to table.
+    /// Stores the table named after the join keyword and used on the right side of the <c>ON</c> comparison.
     /// </summary>
     public string ToTable;
+
     /// <summary>
-    /// The to column.
+    /// Stores the column on the right side of the <c>ON</c> comparison.
     /// </summary>
     public string ToColumn;
 
     /// <summary>
-    /// Initializes a new instance of the JoinClause class.
+    /// Initializes a join from <paramref name="fromTableName"/> to <paramref name="toTableName"/>.
     /// </summary>
-    /// <param name="join">The join.</param>
-    /// <param name="toTableName">The to table name.</param>
-    /// <param name="toColumnName">The to column name.</param>
-    /// <param name="comparisonOperator">The comparison operator.</param>
-    /// <param name="fromTableName">The from table name.</param>
-    /// <param name="fromColumnName">The from column name.</param>
+    /// <param name="join">The join keyword to emit.</param>
+    /// <param name="toTableName">The table named after the join keyword.</param>
+    /// <param name="toColumnName">The column from <paramref name="toTableName"/> on the right side of the comparison.</param>
+    /// <param name="comparisonOperator">The comparison between the two columns.</param>
+    /// <param name="fromTableName">The table on the left side of the comparison.</param>
+    /// <param name="fromColumnName">The column from <paramref name="fromTableName"/> on the left side of the comparison.</param>
     public JoinClause(
         JoinType join,
         string toTableName,

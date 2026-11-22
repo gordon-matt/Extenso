@@ -1,25 +1,26 @@
 ﻿namespace Extenso.Mapping;
 
 /// <summary>
-/// Represents the type pair.
+/// Identifies a registered object map by its source <see cref="Type"/> and destination <see cref="Type"/>.
 /// </summary>
 public readonly struct TypePair : IEquatable<TypePair>
 {
     /// <summary>
-    /// Gets the source.
+    /// Gets the type being mapped from.
     /// </summary>
     public Type Source { get; }
 
     /// <summary>
-    /// Gets the destination.
+    /// Gets the type being mapped to.
     /// </summary>
     public Type Destination { get; }
 
     /// <summary>
-    /// Initializes a new instance of the TypePair class.
+    /// Initializes a pair from the source and destination types.
     /// </summary>
-    /// <param name="source">The source.</param>
-    /// <param name="destination">The destination.</param>
+    /// <param name="source">The type being mapped from.</param>
+    /// <param name="destination">The type being mapped to.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="destination"/> is <see langword="null"/>.</exception>
     public TypePair(Type source, Type destination)
     {
         Source = source ?? throw new ArgumentNullException(nameof(source));
@@ -27,14 +28,17 @@ public readonly struct TypePair : IEquatable<TypePair>
     }
 
     /// <summary>
-    /// Determines whether the specified object is equal to the current object.
+    /// Determines whether this pair refers to the same source and destination types as another pair.
     /// </summary>
-    /// <param name="other">The other.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <param name="other">The pair to compare with this instance.</param>
+    /// <returns><see langword="true"/> when both pairs have the same <see cref="Source"/> and the same <see cref="Destination"/>; otherwise, <see langword="false"/>.</returns>
     public bool Equals(TypePair other) =>
         Source == other.Source && Destination == other.Destination;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns a hash code based on <see cref="Source"/> and <see cref="Destination"/>.
+    /// </summary>
+    /// <returns>A hash code for this pair.</returns>
     public override int GetHashCode() =>
         HashCode.Combine(Source, Destination);
 }

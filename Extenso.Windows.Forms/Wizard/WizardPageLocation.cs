@@ -1,20 +1,20 @@
 ﻿namespace Extenso.Windows.Forms.Wizard;
 
 /// <summary>
-/// Specifies the wizard page location.
+/// Specifies where the current page sits in a <see cref="WizardPageCollection"/>.
 /// </summary>
 public enum WizardPageLocation
 {
     /// <summary>
-    /// The start value.
+    /// The current page has the smallest key in the collection.
     /// </summary>
     Start,
     /// <summary>
-    /// The middle value.
+    /// The current page has neither the smallest nor the largest key in the collection.
     /// </summary>
     Middle,
     /// <summary>
-    /// The end value.
+    /// The current page has the largest key in the collection.
     /// </summary>
     End
 }

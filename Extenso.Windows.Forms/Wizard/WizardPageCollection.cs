@@ -1,43 +1,51 @@
 ﻿namespace Extenso.Windows.Forms.Wizard;
 
 /// <summary>
-/// Represents the wizard page collection.
+/// Stores wizard pages in key order and tracks which page is current.
 /// </summary>
+/// <remarks>
+/// The <see cref="int"/> key determines page order. A smaller key comes before a larger key, and the keys do not have to be contiguous.
+/// <see cref="MovePageNext"/> and <see cref="MovePagePrevious"/> move to the nearest key in that direction.
+/// </remarks>
 public class WizardPageCollection : Dictionary<int, IWizardPage>
 {
     #region Properties
 
     /// <summary>
-    /// <para>Determines whether the wizard is able to move to the next page.</para>
-    /// <para>Will return false if Page Location is currently the last page.</para>
-    /// <para>Otherwise, true.</para>
+    /// Gets a value indicating whether <see cref="MovePageNext"/> can leave the current page.
     /// </summary>
+    /// <returns>
+    /// <see langword="true"/> when the collection contains more than one page and <see cref="PageLocation"/> is not <see cref="WizardPageLocation.End"/>; otherwise, <see langword="false"/>.
+    /// </returns>
     public bool CanMoveNext => Count != 1 && Count > 0 && PageLocation != WizardPageLocation.End;
 
     /// <summary>
-    /// <para>Determines whether the wizard is able to move to the previous page.</para>
-    /// <para>Will return false if Page Location is currently the first page.</para>
-    /// <para>Otherwise, true.</para>
+    /// Gets a value indicating whether <see cref="MovePagePrevious"/> can leave the current page.
     /// </summary>
+    /// <returns>
+    /// <see langword="true"/> when the collection contains more than one page and <see cref="PageLocation"/> is not <see cref="WizardPageLocation.Start"/>; otherwise, <see langword="false"/>.
+    /// </returns>
     public bool CanMovePrevious => Count != 1 && Count > 0 && PageLocation != WizardPageLocation.Start;
 
     /// <summary>
-    /// The current IWizardPage
+    /// Gets the page that is current, or <see langword="null"/> before the first move and after <see cref="Reset"/>.
     /// </summary>
     public IWizardPage CurrentPage { get; private set; }
 
     /// <summary>
-    /// The first page in the collection
+    /// Gets the page with the smallest key.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when the collection contains no pages.</exception>
     public IWizardPage FirstPage => this[this.Min(x => x.Key)];
 
     /// <summary>
-    /// The last page in the collection
+    /// Gets the page with the largest key.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when the collection contains no pages.</exception>
     public IWizardPage LastPage => this[this.Max(x => x.Key)];
 
     /// <summary>
-    /// The location of the current IWizardPage
+    /// Gets the location of <see cref="CurrentPage"/> within the collection.
     /// </summary>
     public WizardPageLocation PageLocation { get; private set; }
 
@@ -46,7 +54,7 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     #region Constructor
 
     /// <summary>
-    /// Initializes a new instance of the WizardPageCollection class.
+    /// Initializes a new, empty collection whose <see cref="PageLocation"/> is <see cref="WizardPageLocation.Start"/>.
     /// </summary>
     public WizardPageCollection()
     {
@@ -58,13 +66,13 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     #region Delegates & Events
 
     /// <summary>
-    /// Represents the method that handles wizard page location changed event hanlder.
+    /// Represents the method that handles <see cref="WizardPageLocationChanged"/>.
     /// </summary>
-    /// <param name="e">The e.</param>
+    /// <param name="e">The previous and current page keys.</param>
     public delegate void WizardPageLocationChangedEventHanlder(WizardPageLocationChangedEventArgs e);
 
     /// <summary>
-    /// Occurs when wizard page location changed.
+    /// Occurs after a move method changes <see cref="CurrentPage"/>.
     /// </summary>
     public event WizardPageLocationChangedEventHanlder WizardPageLocationChanged;
 
@@ -73,10 +81,10 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     #region Public Methods
 
     /// <summary>
-    /// Find the page number of the current page
+    /// Finds the key under which a page is stored.
     /// </summary>
-    /// <param name="wizardPage">The IWiwardPage whose page number to retrieve.</param>
-    /// <returns>Page number for the given IWizardPage</returns>
+    /// <param name="wizardPage">The page to find. Comparison uses <see cref="object.Equals(object)"/>.</param>
+    /// <returns>The page's key, or -1 when the page is not in the collection.</returns>
     public int IndexOf(IWizardPage wizardPage)
     {
         foreach (var kv in this)
@@ -90,9 +98,10 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     }
 
     /// <summary>
-    /// Moves to the first page in the collection
+    /// Makes the page with the smallest key current and raises <see cref="WizardPageLocationChanged"/>.
     /// </summary>
-    /// <returns>First page as IWizard</returns>
+    /// <returns>The page that became current.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the collection contains no pages.</exception>
     public IWizardPage MovePageFirst()
     {
         int previousPageIndex = IndexOf(CurrentPage);
@@ -110,9 +119,10 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     }
 
     /// <summary>
-    /// Moves to the last page in the collection
+    /// Makes the page with the largest key current and raises <see cref="WizardPageLocationChanged"/>.
     /// </summary>
-    /// <returns>Last page as IWizard</returns>
+    /// <returns>The page that became current.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the collection contains no pages.</exception>
     public IWizardPage MovePageLast()
     {
         int previousPageIndex = IndexOf(CurrentPage);
@@ -130,9 +140,15 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     }
 
     /// <summary>
-    /// Moves to the next page in the collection
+    /// Makes the page with the next greater key current and raises <see cref="WizardPageLocationChanged"/>.
     /// </summary>
-    /// <returns>Next page as IWizard</returns>
+    /// <returns>
+    /// The page that became current, or <see langword="null"/> when <see cref="CurrentPage"/> is <see langword="null"/> or <see cref="PageLocation"/> is already <see cref="WizardPageLocation.End"/>.
+    /// </returns>
+    /// <remarks>
+    /// The new <see cref="PageLocation"/> is <see cref="WizardPageLocation.End"/> when the chosen page has the largest key; otherwise it is <see cref="WizardPageLocation.Middle"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when the current page is not the last page but no stored page has a greater key.</exception>
     public IWizardPage MovePageNext()
     {
         int previousPageIndex = IndexOf(CurrentPage);
@@ -159,9 +175,15 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     }
 
     /// <summary>
-    /// Moves to the previous page in the collection
+    /// Makes the page with the next smaller key current and raises <see cref="WizardPageLocationChanged"/>.
     /// </summary>
-    /// <returns>Previous page as IWizard</returns>
+    /// <returns>
+    /// The page that became current, or <see langword="null"/> when <see cref="CurrentPage"/> is <see langword="null"/> or <see cref="PageLocation"/> is already <see cref="WizardPageLocation.Start"/>.
+    /// </returns>
+    /// <remarks>
+    /// The new <see cref="PageLocation"/> is <see cref="WizardPageLocation.Start"/> when the chosen page has the smallest key; otherwise it is <see cref="WizardPageLocation.Middle"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when the current page is not the first page but no stored page has a smaller key.</exception>
     public IWizardPage MovePagePrevious()
     {
         int prevPageIndex = IndexOf(CurrentPage);
@@ -187,8 +209,9 @@ public class WizardPageCollection : Dictionary<int, IWizardPage>
     }
 
     /// <summary>
-    /// Resets the value.
+    /// Clears <see cref="CurrentPage"/> and sets <see cref="PageLocation"/> to <see cref="WizardPageLocation.Start"/>.
     /// </summary>
+    /// <remarks>The pages remain in the collection.</remarks>
     public void Reset()
     {
         CurrentPage = null;

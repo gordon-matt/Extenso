@@ -3,13 +3,13 @@
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Defines the contract for the entity framework repository connection.
+/// An <see cref="IRepositoryConnection{TEntity}"/> that exposes the <see cref="DbContext"/> it queries.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TEntity">The type of the items the query returns.</typeparam>
 public interface IEntityFrameworkRepositoryConnection<TEntity> : IRepositoryConnection<TEntity>
 {
     /// <summary>
-    /// Gets the context.
+    /// Gets the context this connection queries.
     /// </summary>
     DbContext Context { get; }
 }

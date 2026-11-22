@@ -5,18 +5,41 @@ using Npgsql;
 namespace Extenso.Data.Npgsql;
 
 /// <summary>
-/// Provides extension methods for npgsql connections.
+/// Provides extension methods that read schema information and row counts from an <see cref="NpgsqlConnection"/>.
 /// </summary>
 public static class NpgsqlConnectionExtensions
 {
     extension(NpgsqlConnection connection)
     {
         /// <summary>
-        /// Gets the column data.
+        /// Returns column details for <paramref name="tableName"/> in <paramref name="schema"/>, including nullability, length, numeric precision, key role, and a mapped <see cref="DbType"/>.
         /// </summary>
-        /// <param name="tableName">The table name.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The column data.</returns>
+        /// <param name="tableName">The table whose columns are read from <c>information_schema.columns</c>.</param>
+        /// <param name="schema">The schema that contains <paramref name="tableName"/>. The default is <c>public</c>.</param>
+        /// <returns>
+        /// A <see cref="ColumnInfoCollection"/> with one entry per column. The collection is empty when the table has no columns in that schema.
+        /// </returns>
+        /// <remarks>
+        /// <para>
+        /// The column query and the primary-key query each open this connection when it is closed.
+        /// The column query closes it again when this method opened it, including when that query fails.
+        /// The primary-key query closes it only when that query returns normally.
+        /// </para>
+        /// <para>
+        /// A column default that contains the text <c>nextval</c> is treated as an identity: <see cref="ColumnInfo.IsAutoIncremented"/> is set and the stored default is cleared.
+        /// A null column default is stored as an empty string.
+        /// <see cref="ColumnInfo.IsNullable"/> is <see langword="false"/> when <c>is_nullable</c> is <c>NO</c> or null, and <see langword="true"/> otherwise.
+        /// Ordinal position, precision, and scale stay 0 when the schema value is null.
+        /// </para>
+        /// <para>
+        /// A <c>bit</c> column is reported as <see cref="DbType.Boolean"/> when its maximum length is 1, and as <see cref="DbType.Binary"/> otherwise.
+        /// An unrecognized type name is reported as <see cref="DbType.Object"/>.
+        /// Any exception thrown while reading or mapping the native type is caught, and that column is also reported as <see cref="DbType.Object"/>.
+        /// </para>
+        /// <para>
+        /// A column whose name is returned by <see cref="GetForeignKeyData(NpgsqlConnection, string, string)"/> is marked <see cref="KeyType.ForeignKey"/> unless it is part of the primary key, in which case it is marked <see cref="KeyType.PrimaryKey"/>.
+        /// </para>
+        /// </remarks>
         public ColumnInfoCollection GetColumnData(string tableName, string schema = "public")
         {
             const string CMD_COLUMN_INFO_FORMAT =
@@ -230,12 +253,14 @@ AND kcu.""table_schema"" = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the column data.
+        /// Returns the column details for <paramref name="tableName"/> in <paramref name="schema"/> whose names appear in <paramref name="columnNames"/>.
         /// </summary>
-        /// <param name="tableName">The table name.</param>
-        /// <param name="columnNames">The column names.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The column data.</returns>
+        /// <param name="tableName">The table passed to <see cref="GetColumnData(NpgsqlConnection, string, string)"/>.</param>
+        /// <param name="columnNames">The column names to keep. Matching uses the default string comparer, which is case-sensitive. Names that are not columns of the table are ignored.</param>
+        /// <param name="schema">The schema passed to <see cref="GetColumnData(NpgsqlConnection, string, string)"/>. The default is <c>public</c>.</param>
+        /// <returns>
+        /// A <see cref="ColumnInfoCollection"/> of the matching columns, in the same order as <see cref="GetColumnData(NpgsqlConnection, string, string)"/>. The collection is empty when nothing matches.
+        /// </returns>
         public ColumnInfoCollection GetColumnData(string tableName, IEnumerable<string> columnNames, string schema = "public")
         {
             var filteredColumns = connection
@@ -248,9 +273,14 @@ AND kcu.""table_schema"" = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the schema names.
+        /// Returns the schema names in the current database.
         /// </summary>
-        /// <returns>The schema names.</returns>
+        /// <returns>
+        /// Every <c>nspname</c> from <c>pg_catalog.pg_namespace</c>, ordered by name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally. System schemas stay in the result.
+        /// </remarks>
         public IEnumerable<string> GetSchemaNames()
         {
             const string CMD_SELECT_SCHEMA_NAMES = "SELECT nspname FROM pg_catalog.pg_namespace ORDER BY nspname;";
@@ -284,9 +314,14 @@ AND kcu.""table_schema"" = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the database names.
+        /// Returns the database names on this connection's server.
         /// </summary>
-        /// <returns>The database names.</returns>
+        /// <returns>
+        /// Every <c>datname</c> from <c>pg_database</c>, ordered by name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally. Template databases stay in the result.
+        /// </remarks>
         public IEnumerable<string> GetDatabaseNames()
         {
             const string CMD_SELECT_DATABASE_NAMES = "SELECT datname FROM pg_database ORDER BY datname;";
@@ -320,11 +355,19 @@ AND kcu.""table_schema"" = @SchemaName";
         }
 
         /// <summary>
-        /// Gets the foreign key data.
+        /// Returns foreign-key rows for <paramref name="tableName"/> in <paramref name="schema"/>.
         /// </summary>
-        /// <param name="tableName">The table name.</param>
-        /// <param name="schema">The schema.</param>
-        /// <returns>The foreign key data.</returns>
+        /// <param name="tableName">The foreign-key table name to match.</param>
+        /// <param name="schema">The schema of the foreign-key table. The default is <c>public</c>.</param>
+        /// <returns>
+        /// A <see cref="ForeignKeyInfoCollection"/> with one entry per result row. The collection is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally.
+        /// <see cref="ForeignKeyInfo.PrimaryKeyName"/> is always an empty string. Null columns are returned as <see langword="null"/>.
+        /// The referenced column is joined by primary-key table name alone.
+        /// A referenced table with a composite primary key therefore repeats each foreign-key column once per primary-key column, and a table of the same name in another schema can add further rows.
+        /// </remarks>
         public ForeignKeyInfoCollection GetForeignKeyData(string tableName, string schema = "public")
         {
             const string CMD_FOREIGN_KEYS_FORMAT =
@@ -400,11 +443,15 @@ ORDER BY 1,2,3,4";
         }
 
         /// <summary>
-        /// Gets the row count.
+        /// Returns the number of rows in the given schema and table.
         /// </summary>
-        /// <param name="schema">The schema.</param>
-        /// <param name="tableName">The table name.</param>
-        /// <returns>The row count.</returns>
+        /// <param name="schema">The schema that contains the table. The name is quoted with <see cref="NpgsqlCommandBuilder.QuoteIdentifier(string)"/>.</param>
+        /// <param name="tableName">The table to count. The name is quoted with <see cref="NpgsqlCommandBuilder.QuoteIdentifier(string)"/>.</param>
+        /// <returns>The row count of the quoted table.</returns>
+        /// <remarks>
+        /// The count is read as a <see cref="long"/> and then cast to <see cref="int"/>, so a value above <see cref="int.MaxValue"/> wraps.
+        /// Reading the count opens this connection when it is closed and leaves it open.
+        /// </remarks>
         public int GetRowCount(string schema, string tableName)
         {
             using var commandBuilder = new NpgsqlCommandBuilder();
@@ -412,12 +459,21 @@ ORDER BY 1,2,3,4";
         }
 
         /// <summary>
-        /// Get table names for all schemas in the specified database.
+        /// Returns schema-qualified table names from the current database.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="includeViews"></param>
-        /// <param name="excludeSystemSchemas">Whether to exclude 'information_schema' and 'pg_catalog' schemas</param>
-        /// <returns></returns>
+        /// <param name="includeViews">
+        /// <see langword="true"/> to return every table type. <see langword="false"/>, the default, to return only base tables.
+        /// </param>
+        /// <param name="excludeSystemSchemas">
+        /// <see langword="true"/>, the default, to omit <c>information_schema</c> and <c>pg_catalog</c>. <see langword="false"/> to include those schemas.
+        /// </param>
+        /// <returns>
+        /// Names in the form <c>schema.table</c>, ordered by table name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally.
+        /// When <paramref name="includeViews"/> is <see langword="true"/>, no table-type filter is applied, so views and other table types are included with base tables.
+        /// </remarks>
         public IEnumerable<string> GetTableNames(bool includeViews = false, bool excludeSystemSchemas = true)
         {
             string query = includeViews
@@ -460,13 +516,23 @@ ORDER BY table_name";
         }
 
         /// <summary>
-        /// Get table names for a specific schema in the database.
+        /// Returns table names in <paramref name="schema"/>.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="schema"></param>
-        /// <param name="includeViews"></param>
-        /// <param name="excludeSystemSchemas">Whether to exclude 'information_schema' and 'pg_catalog' schemas</param>
-        /// <returns></returns>
+        /// <param name="schema">The schema to list.</param>
+        /// <param name="includeViews">
+        /// <see langword="true"/> to return every table type. <see langword="false"/>, the default, to return only base tables.
+        /// </param>
+        /// <param name="excludeSystemSchemas">
+        /// <see langword="true"/>, the default, to omit <c>information_schema</c> and <c>pg_catalog</c>. <see langword="false"/> to include those schemas.
+        /// </param>
+        /// <returns>
+        /// Unqualified table names, ordered by name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally.
+        /// When <paramref name="includeViews"/> is <see langword="true"/>, no table-type filter is applied.
+        /// When <paramref name="excludeSystemSchemas"/> is <see langword="true"/> and <paramref name="schema"/> is <c>information_schema</c> or <c>pg_catalog</c>, the result is empty.
+        /// </remarks>
         public IEnumerable<string> GetTableNamesForSchema(string schema, bool includeViews = false, bool excludeSystemSchemas = true)
         {
             string query = includeViews
@@ -519,11 +585,18 @@ ORDER BY table_name";
         }
 
         /// <summary>
-        /// Get view names for all schemas in the specified database.
+        /// Returns schema-qualified view names from the current database.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="excludeSystemSchemas">Whether to exclude 'information_schema' and 'pg_catalog' schemas</param>
-        /// <returns></returns>
+        /// <param name="excludeSystemSchemas">
+        /// <see langword="true"/>, the default, to omit <c>information_schema</c> and <c>pg_catalog</c>. <see langword="false"/> to include views in those schemas.
+        /// </param>
+        /// <returns>
+        /// Names in the form <c>schema.view</c>, ordered by view name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally.
+        /// Only rows whose table type is <c>VIEW</c> are returned.
+        /// </remarks>
         public IEnumerable<string> GetViewNames(bool excludeSystemSchemas = true)
         {
             string query =
@@ -563,12 +636,20 @@ ORDER BY table_name";
         }
 
         /// <summary>
-        /// Get view names for a specific schema in the database.
+        /// Returns view names in <paramref name="schema"/>.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="schema"></param>
-        /// <param name="excludeSystemSchemas">Whether to exclude 'information_schema' and 'pg_catalog' schemas</param>
-        /// <returns></returns>
+        /// <param name="schema">The schema to list.</param>
+        /// <param name="excludeSystemSchemas">
+        /// <see langword="true"/>, the default, to omit <c>information_schema</c> and <c>pg_catalog</c>. <see langword="false"/> to include those schemas.
+        /// </param>
+        /// <returns>
+        /// Unqualified view names, ordered by name. The sequence is empty when the query returns no rows.
+        /// </returns>
+        /// <remarks>
+        /// Opens this connection when it is closed, and closes it again when this method opened it and the call returns normally.
+        /// Only rows whose table type is <c>VIEW</c> are returned.
+        /// When <paramref name="excludeSystemSchemas"/> is <see langword="true"/> and <paramref name="schema"/> is <c>information_schema</c> or <c>pg_catalog</c>, the result is empty.
+        /// </remarks>
         public IEnumerable<string> GetViewNamesForSchema(string schema, bool excludeSystemSchemas = true)
         {
             string query =

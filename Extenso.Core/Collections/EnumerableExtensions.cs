@@ -10,17 +10,17 @@ using System.Text.RegularExpressions;
 namespace Extenso.Collections;
 
 /// <summary>
-/// Provides a set of static methods for querying and manipulating objects that implement System.Collections.Generic.IEnumerable`1.
+/// Provides a set of static methods for querying and manipulating objects that implement <see cref="IEnumerable{T}"/>.
 /// </summary>
 public static class EnumerableExtensions
 {
     extension(IEnumerable source)
     {
         /// <summary>
-        /// Creates a System.Collections.Generic.List`1 by converting each element in the specified System.Collections.Generic.IEnumerable`1 to the specified type.
+        /// Creates a <see cref="List{T}"/> by converting each element in the specified <see cref="IEnumerable"/> to the specified type.
         /// </summary>
         /// <typeparam name="T">The type to convert the elements of source to.</typeparam>
-        /// <returns>A System.Collections.Generic.List`1 that contains elements from the input sequence.</returns>
+        /// <returns>A <see cref="List{T}"/> that contains elements from the input sequence.</returns>
         public List<T> ToListOf<T>() =>
             (from object item in source select item.ConvertTo<T>()).ToList();
     }
@@ -123,9 +123,9 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Performs the specified action on each element of the System.Collections.Generic.IEnumerable`1.
+        /// Performs the specified action on each element of the <see cref="IEnumerable{T}"/>.
         /// </summary>
-        /// <param name="action">The System.Action`1 delegate to perform on each element of the System.Collections.Generic.IEnumerable`1.</param>
+        /// <param name="action">The <see cref="Action{T}"/> delegate to perform on each element of the <see cref="IEnumerable{T}"/>.</param>
         public void ForEach(Action<T> action)
         {
             foreach (var item in source)
@@ -170,9 +170,9 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Indicates whether the specified System.Collections.Generic.IEnumerable`1 is null or empty
+        /// Indicates whether the specified <see cref="IEnumerable{T}"/> is null or empty
         /// </summary>
-        /// <returns>true if the System.Collections.Generic.IEnumerable`1 is null or empty; otherwise, false.</returns>
+        /// <returns>true if the <see cref="IEnumerable{T}"/> is null or empty; otherwise, false.</returns>
         public bool IsNullOrEmpty() =>
             source is null || !source.FastAny();
 
@@ -187,7 +187,6 @@ public static class EnumerableExtensions
         /// <summary>
         /// Concatenates the members of a sequence, using the specified separator between each member.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
         /// <typeparam name="TResult">The type of the result returned by selector.</typeparam>
         /// <param name="selector">A function to extract a value from each element.</param>
         /// <param name="separator">The string to use as a separator. separator is included in the returned string only if source has more than one element.</param>
@@ -196,29 +195,29 @@ public static class EnumerableExtensions
             source.Select(selector).Join(separator);
 
         /// <summary>
-        /// Returns the most occurring element in the given collection.
+        /// Returns the projected value that occurs most often in this sequence.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <typeparam name="TProp"></typeparam>
-        /// <param name="selector"></param>
-        /// <returns></returns>
+        /// <typeparam name="TProp">The type of the projected value.</typeparam>
+        /// <param name="selector">Selects the value to count from each element.</param>
+        /// <returns>The <typeparamref name="TProp"/> value with the highest number of occurrences.</returns>
+        /// <remarks>Throws <see cref="InvalidOperationException"/> when the sequence is empty.</remarks>
         public TProp MostOccurring<TProp>(Func<T, TProp> selector) =>
             source.GroupBy(selector).OrderByDescending(x => x.Count()).First().Key;
 
         /// <summary>
-        /// Returns the most occurring element in the given collection or default if the collection is null or empty.
+        /// Returns the projected value that occurs most often, or the default value of <typeparamref name="TProp"/> when this sequence is null or empty.
         /// </summary>
-        /// <typeparam name="TProp"></typeparam>
-        /// <param name="selector"></param>
-        /// <returns></returns>
+        /// <typeparam name="TProp">The type of the projected value.</typeparam>
+        /// <param name="selector">Selects the value to count from each element.</param>
+        /// <returns>The most common projected value, or <see langword="default"/> when this sequence is null or empty.</returns>
         public TProp MostOccurringOrDefault<TProp>(Func<T, TProp> selector) =>
             source.IsNullOrEmpty() ? default : source.MostOccurring(selector);
 
         /// <summary>
         /// Produces the set union of two sequences by using the default equality comparer. If either of the sequences is null or empty, the other sequence is returned.
         /// </summary>
-        /// <param name="second">The System.Collections.Generic.IEnumerable`1 whose distinct elements form the second set for the union.</param>
-        /// <returns>An System.Collections.Generic.IEnumerable`1 that contains the elements from both input sequences, excluding duplicates.</returns>
+        /// <param name="second">The <see cref="IEnumerable{T}"/> whose distinct elements form the second set for the union.</param>
+        /// <returns>An <see cref="IEnumerable{T}"/> that contains the elements from both input sequences, excluding duplicates.</returns>
         public IEnumerable<T> SafeUnion(IEnumerable<T> second)
         {
             if (source.IsNullOrEmpty())
@@ -272,7 +271,7 @@ public static class EnumerableExtensions
         /// Returns a string containing the elements of source in CSV format.
         /// </summary>
         /// <param name="outputColumnNames">Specifies whether to output column names or not.</param>
-        /// <param name="alwaysEnquote"></param>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes. <see langword="false"/> to quote a field only when it contains a comma, and to replace newlines and tabs in unquoted fields with spaces.</param>
         /// <returns>A string containing the elements of source in CSV format.</returns>
         public string ToCsv(bool outputColumnNames = true, bool alwaysEnquote = true) =>
             ToDelimited(source, ",", outputColumnNames, alwaysEnquote);
@@ -282,8 +281,8 @@ public static class EnumerableExtensions
         /// </summary>
         /// <param name="filePath">The full path of the file to write to.</param>
         /// <param name="outputColumnNames">Specifies whether to output column names or not.</param>
-        /// <param name="alwaysEnquote"></param>
-        /// <returns>true if successful; otherwise false.</returns>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes. <see langword="false"/> to quote a field only when it contains a comma, and to replace newlines and tabs in unquoted fields with spaces.</param>
+        /// <returns><see langword="true"/> when the file is written; <see langword="false"/> when writing throws <see cref="IOException"/> or another exception.</returns>
         public bool ToCsv(string filePath, bool outputColumnNames = true, bool alwaysEnquote = true) =>
             ToDelimited(source, ",", filePath, outputColumnNames, alwaysEnquote);
 
@@ -292,8 +291,11 @@ public static class EnumerableExtensions
         /// </summary>
         /// <param name="delimiter">The character(s) used to separate the property values of each element in source.</param>
         /// <param name="outputColumnNames">Specifies whether to output column names or not.</param>
-        /// <param name="alwaysEnquote"></param>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes. <see langword="false"/> to quote a field only when it contains <paramref name="delimiter"/>, and to replace newlines and tabs in unquoted fields with spaces.</param>
         /// <returns>A delimited string containing the elements of source.</returns>
+        /// <remarks>
+        /// Each public instance property is written with <see cref="object.ToString"/>, and quotation marks in a value are doubled. A null property value throws <see cref="NullReferenceException"/>.
+        /// </remarks>
         public string ToDelimited(string delimiter = ",", bool outputColumnNames = true, bool alwaysEnquote = true)
         {
             var sb = new StringBuilder(2000);
@@ -350,11 +352,11 @@ public static class EnumerableExtensions
         /// <summary>
         /// Writes the elements to file using the specified delimiter.
         /// </summary>
-        /// <param name="delimiter">The character(s) used to separate the property values of each element in source.</param>
         /// <param name="filePath">The full path of the file to write to.</param>
+        /// <param name="delimiter">The character(s) used to separate the property values of each element in source.</param>
         /// <param name="outputColumnNames">Specifies whether to output column names or not.</param>
-        /// <param name="alwaysEnquote"></param>
-        /// <returns>true if successful; otherwise false.</returns>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes. <see langword="false"/> to quote a field only when it contains <paramref name="delimiter"/>, and to replace newlines and tabs in unquoted fields with spaces.</param>
+        /// <returns><see langword="true"/> when the file is written; <see langword="false"/> when writing throws <see cref="IOException"/> or another exception.</returns>
         public bool ToDelimited(
             string filePath,
             string delimiter = ",",
@@ -363,19 +365,19 @@ public static class EnumerableExtensions
             source.ToDelimited(delimiter, outputColumnNames, alwaysEnquote).ToFile(filePath);
 
         /// <summary>
-        /// Creates and returns a System.Data.DataTable from the elements in the given sequence.
+        /// Creates and returns a <see cref="DataTable"/> from the elements in the given sequence.
         /// </summary>
-        /// <param name="convertNullableTypes"></param>
-        /// <returns>A new System.Data.DataTable containing columns and rows based on the elements in source.</returns>
+        /// <param name="convertNullableTypes"><see langword="true"/> to use the underlying type of a nullable property and to store <see langword="null"/> values as <see cref="DBNull.Value"/>.</param>
+        /// <returns>A new <see cref="DataTable"/> containing columns and rows based on the elements in source.</returns>
         public DataTable ToDataTable(bool convertNullableTypes = false) =>
             source.ToDataTable(string.Concat(typeof(T).Name, "_Table"), convertNullableTypes);
 
         /// <summary>
-        /// Creates and returns a System.Data.DataTable from the elements in the given sequence.
+        /// Creates and returns a <see cref="DataTable"/> from the elements in the given sequence.
         /// </summary>
-        /// <param name="tableName">The value to set for the System.Data.DataTable's Name property.</param>
+        /// <param name="tableName">The value to set for the <see cref="DataTable.TableName"/> property.</param>
         /// <param name="convertNullableTypes">If true, will convert nullable types to their underlying types. Useful for cases like SQL bulk insert.</param>
-        /// <returns>A new System.Data.DataTable containing columns and rows based on the elements in source.</returns>
+        /// <returns>A new <see cref="DataTable"/> containing columns and rows based on the elements in source.</returns>
         public DataTable ToDataTable(string tableName, bool convertNullableTypes = false)
         {
             var table = new DataTable(tableName) { Locale = CultureInfo.InvariantCulture };
@@ -435,7 +437,7 @@ public static class EnumerableExtensions
 
         // http://stackoverflow.com/questions/17971921/how-to-convert-row-to-column-in-linq-and-sql
         /// <summary>
-        /// Creates a System.Data.DataTable with the columns, rows and data determined by the given selector functions.
+        /// Creates a <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.
         /// </summary>
         /// <typeparam name="TColumn">The type of the result returned by columnSelector.</typeparam>
         /// <typeparam name="TRow">The type of the result returned by rowSelector.</typeparam>
@@ -443,7 +445,7 @@ public static class EnumerableExtensions
         /// <param name="columnSelector">A function to extract values from the elements which are to determine the columns.</param>
         /// <param name="rowSelector">A function to extract values from the elements which are to determine the rows.</param>
         /// <param name="dataSelector">A function to extract values from the elements which are to determine the data.</param>
-        /// <returns>A System.Data.DataTable with the columns, rows and data determined by the given selector functions.</returns>
+        /// <returns>A <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.</returns>
         public DataTable ToPivotTable<TColumn, TRow, TData>(
             Func<T, TColumn> columnSelector,
             Expression<Func<T, TRow>> rowSelector,
@@ -484,7 +486,7 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a System.Data.DataTable with the columns, rows and data determined by the given selector functions.
+        /// Creates a <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.
         /// </summary>
         /// <typeparam name="TColumn">The type of the result returned by columnSelector.</typeparam>
         /// <typeparam name="TRow1">The type of the result returned by row1Selector.</typeparam>
@@ -494,7 +496,7 @@ public static class EnumerableExtensions
         /// <param name="row1Selector">A function to extract values from the elements which are to determine the first set of rows.</param>
         /// <param name="row2Selector">A function to extract values from the elements which are to determine the second set of rows.</param>
         /// <param name="dataSelector">A function to extract values from the elements which are to determine the data.</param>
-        /// <returns>A System.Data.DataTable with the columns, rows and data determined by the given selector functions.</returns>
+        /// <returns>A <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.</returns>
         public DataTable ToPivotTable<TColumn, TRow1, TRow2, TData>(
             Func<T, TColumn> columnSelector,
             Expression<Func<T, TRow1>> row1Selector,
@@ -543,7 +545,7 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a System.Data.DataTable with the columns, rows and data determined by the given selector functions.
+        /// Creates a <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.
         /// </summary>
         /// <typeparam name="TColumn">The type of the result returned by columnSelector.</typeparam>
         /// <typeparam name="TRow1">The type of the result returned by row1Selector.</typeparam>
@@ -555,7 +557,7 @@ public static class EnumerableExtensions
         /// <param name="row2Selector">A function to extract values from the elements which are to determine the second set of rows.</param>
         /// <param name="row3Selector">A function to extract values from the elements which are to determine the third set of rows.</param>
         /// <param name="dataSelector">A function to extract values from the elements which are to determine the data.</param>
-        /// <returns>A System.Data.DataTable with the columns, rows and data determined by the given selector functions.</returns>
+        /// <returns>A <see cref="DataTable"/> with the columns, rows and data determined by the given selector functions.</returns>
         public DataTable ToPivotTable<TColumn, TRow1, TRow2, TRow3, TData>(
             Func<T, TColumn> columnSelector,
             Expression<Func<T, TRow1>> row1Selector,
@@ -615,9 +617,9 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a System.Collections.Generic.Queue`1 from an System.Collections.Generic.IEnumerable`1.
+        /// Creates a <see cref="Queue{T}"/> from an <see cref="IEnumerable{T}"/>.
         /// </summary>
-        /// <returns>A System.Collections.Generic.Queue`1 that contains elements from the input sequence.</returns>
+        /// <returns>A <see cref="Queue{T}"/> that contains elements from the input sequence.</returns>
         public Queue<T> ToQueue()
         {
             var queue = new Queue<T>();
@@ -629,16 +631,16 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a System.Collections.ObjectModel.ReadOnlyCollection`1 from an System.Collections.Generic.IEnumerable`1.
+        /// Creates a <see cref="ReadOnlyCollection{T}"/> from an <see cref="IEnumerable{T}"/>.
         /// </summary>
-        /// <returns>A System.Collections.ObjectModel.ReadOnlyCollection`1 that contains elements from the input sequence.</returns>
+        /// <returns>A <see cref="ReadOnlyCollection{T}"/> that contains elements from the input sequence.</returns>
         public ReadOnlyCollection<T> ToReadOnlyCollection() =>
             new(source.ToList());
 
         /// <summary>
-        /// Creates a System.Collections.Generic.Stack`1 from an System.Collections.Generic.IEnumerable`1.
+        /// Creates a <see cref="Stack{T}"/> from an <see cref="IEnumerable{T}"/>.
         /// </summary>
-        /// <returns>A System.Collections.Generic.Stack`1 that contains elements from the input sequence.</returns>
+        /// <returns>A <see cref="Stack{T}"/> that contains elements from the input sequence.</returns>
         public Stack<T> ToStack()
         {
             var stack = new Stack<T>();

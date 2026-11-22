@@ -3,7 +3,7 @@
 namespace Extenso.Windows.Forms;
 
 /// <summary>
-/// Provides extension methods for controls.
+/// Provides extension methods for <see cref="Control"/>.
 /// </summary>
 public static class ControlExtensions
 {
@@ -14,11 +14,15 @@ public static class ControlExtensions
     extension(Control control)
     {
         /// <summary>
-        /// Gets the property thread safe.
+        /// Reads a property on the thread that created the control.
         /// </summary>
-        /// <param name="propertyName">The property name.</param>
-        /// <param name="args">The args.</param>
-        /// <returns>The property thread safe.</returns>
+        /// <param name="propertyName">The name of the property to read.</param>
+        /// <param name="args">The arguments passed to an indexed property, or <see langword="null"/> when the property takes none.</param>
+        /// <returns>The value returned by the property.</returns>
+        /// <remarks>
+        /// When <see cref="Control.InvokeRequired"/> is <see langword="true"/>, the call is marshaled with <see cref="Control.Invoke(Delegate, object[])"/> and the calling thread blocks until the control's thread finishes.
+        /// The property is then read with <see cref="Type.InvokeMember(string, BindingFlags, Binder, object, object[])"/> using <see cref="BindingFlags.GetProperty"/>.
+        /// </remarks>
         public object GetPropertyThreadSafe(string propertyName, object[] args) => control.InvokeRequired
             ? control.Invoke(new GetControlPropertyThreadSafeDelegate(
                 GetPropertyThreadSafe),
@@ -32,19 +36,20 @@ public static class ControlExtensions
 
         //FROM: http://dnpextensions.codeplex.com
         /// <summary>
-        ///   Returns <c>true</c> if target control is in design mode or one of the target's parent is in design mode.
-        ///   Othervise returns <c>false</c>.
+        /// Determines whether the control or one of its parents is open in the Windows Forms designer.
         /// </summary>
-        /// <example>
-        ///   bool designMode = this.button1.IsInWinDesignMode();
-        /// </example>
+        /// <returns>
+        /// <see langword="true"/> when <see cref="Control.Site"/> is in design mode on the control or a parent; otherwise, <see langword="false"/>.
+        /// </returns>
         /// <remarks>
-        ///   The design mode is set only to direct controls in desgined control/form.
-        ///   However the child controls in controls/usercontrols does not flag for "my parent is in design mode".
-        ///   The solution is traversion upon parents of target control.
-        ///
-        ///   Contributed by tencokacistromy, http://www.codeplex.com/site/users/view/tencokacistromy
+        /// The designer sets design mode on the control it is designing.
+        /// A child control does not report that its parent is in design mode, so this method walks <see cref="Control.Parent"/>.
         /// </remarks>
+        /// <example>
+        /// <code>
+        /// bool designMode = this.button1.IsInWinDesignMode();
+        /// </code>
+        /// </example>
         public bool IsInWinDesignMode()
         {
             bool ret = false;
@@ -68,10 +73,14 @@ public static class ControlExtensions
         }
 
         /// <summary>
-        /// Sets the property thread safe.
+        /// Assigns a property on the thread that created the control.
         /// </summary>
-        /// <param name="propertyName">The property name.</param>
-        /// <param name="propertyValue">The property value.</param>
+        /// <param name="propertyName">The name of the property to assign.</param>
+        /// <param name="propertyValue">The value to assign.</param>
+        /// <remarks>
+        /// When <see cref="Control.InvokeRequired"/> is <see langword="true"/>, the call is marshaled with <see cref="Control.Invoke(Delegate, object[])"/> and the calling thread blocks until the control's thread finishes.
+        /// The property is then assigned with <see cref="Type.InvokeMember(string, BindingFlags, Binder, object, object[])"/> using <see cref="BindingFlags.SetProperty"/>.
+        /// </remarks>
         public void SetPropertyThreadSafe(string propertyName, object propertyValue)
         {
             if (control.InvokeRequired)

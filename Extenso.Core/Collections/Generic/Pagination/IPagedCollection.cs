@@ -3,43 +3,43 @@
 namespace Extenso.Collections.Generic;
 
 /// <summary>
-/// Defines properties for paging through a collection
+/// Defines properties for paging through a collection.
 /// </summary>
 public interface IPagedCollection : IEnumerable
 {
     /// <summary>
-    /// The page index
+    /// Gets the index of the current page.
     /// </summary>
     int PageIndex { get; }
 
     /// <summary>
-    ///  The page size
+    /// Gets the number of items in one page.
     /// </summary>
     int PageSize { get; }
 
     /// <summary>
-    /// The total number of items in source
+    /// Gets the total number of items represented by the collection, including items that are not on this page.
     /// </summary>
     int ItemCount { get; }
 
     /// <summary>
-    /// The total number of pages
+    /// Gets the number of pages.
     /// </summary>
     int PageCount { get; }
 
     /// <summary>
-    /// True if PageIndex is greater than 0. Otherwise, false.
+    /// Gets a value indicating whether a page precedes the current page. <see cref="PagedList{T}"/> returns <see langword="true"/> when <see cref="PageIndex"/> is greater than 1.
     /// </summary>
     bool HasPreviousPage { get; }
 
     /// <summary>
-    /// True if PageIndex is less than PageCount. Otherwise, false.
+    /// Gets a value indicating whether a page follows the current page. <see cref="PagedList{T}"/> returns <see langword="true"/> when <see cref="PageIndex"/> is less than <see cref="PageCount"/>.
     /// </summary>
     bool HasNextPage { get; }
 }
 
 /// <summary>
-/// A generic IPagedCollection
+/// A paged collection of <typeparamref name="T"/>.
 /// </summary>
 /// <typeparam name="T">The type of the elements in the collection.</typeparam>
 public interface IPagedCollection<T> : IPagedCollection, ICollection<T>

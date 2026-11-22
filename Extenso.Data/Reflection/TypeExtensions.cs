@@ -3,22 +3,24 @@
 namespace Extenso.Data.Reflection;
 
 /// <summary>
-/// Provides extension methods for types.
+/// Provides extension methods that map a CLR <see cref="Type"/> onto <see cref="DbType"/> and <see cref="SqlDbType"/>.
 /// </summary>
 public static class TypeExtensions
 {
     extension(Type type)
     {
         /// <summary>
-        /// Converts the value to the database type.
+        /// Maps this CLR type to a <see cref="DbType"/>.
         /// </summary>
-        /// <returns>The database type.</returns>
+        /// <returns>The database type used for values of this type.</returns>
+        /// <exception cref="InvalidOperationException">This type has no mapping. See <see cref="DataTypeConvertor.GetDbType(Type)"/>.</exception>
         public DbType ToDbType() => DataTypeConvertor.GetDbType(type);
 
         /// <summary>
-        /// Converts the value to the SQL database type.
+        /// Maps this CLR type to a <see cref="SqlDbType"/>.
         /// </summary>
-        /// <returns>The SQL database type.</returns>
+        /// <returns>The SQL Server type used for values of this type.</returns>
+        /// <exception cref="InvalidOperationException">This type has no mapping. See <see cref="DataTypeConvertor.GetSqlDbType(Type)"/>.</exception>
         public SqlDbType ToSqlDbType() => DataTypeConvertor.GetSqlDbType(type);
     }
 }

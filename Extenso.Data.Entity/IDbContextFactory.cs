@@ -3,20 +3,20 @@
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Defines the contract for the database context factory.
+/// Creates the <see cref="DbContext"/> instances used by a repository.
 /// </summary>
 public interface IDbContextFactory
 {
     /// <summary>
-    /// Gets the context.
+    /// Creates a context from this factory's configured options.
     /// </summary>
-    /// <returns>The context.</returns>
+    /// <returns>A context for the repository to use and dispose.</returns>
     DbContext GetContext();
 
     /// <summary>
-    /// Gets the context.
+    /// Creates a context that uses <paramref name="connectionString"/>.
     /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <returns>The context.</returns>
+    /// <param name="connectionString">The connection string for the context.</param>
+    /// <returns>A context for the repository to use and dispose.</returns>
     DbContext GetContext(string connectionString);
 }

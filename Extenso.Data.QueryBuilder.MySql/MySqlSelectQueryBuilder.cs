@@ -4,19 +4,26 @@ using Extenso.Collections;
 namespace Extenso.Data.QueryBuilder.MySql;
 
 /// <summary>
-/// Represents the my SQL select query builder.
+/// Builds a MySQL <c>SELECT</c> statement and quotes identifiers with backticks.
 /// </summary>
 public class MySqlSelectQueryBuilder : BaseSelectQueryBuilder
 {
     /// <summary>
-    /// Initializes a new instance of the MySqlSelectQueryBuilder class.
+    /// Initializes a new MySQL <c>SELECT</c> query builder.
     /// </summary>
     public MySqlSelectQueryBuilder()
         : base()
     {
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Replaces the select list with <c>COUNT(*)</c> and clears the column <c>ORDER BY</c> clauses and the row limit.
+    /// </summary>
+    /// <returns>This builder, so calls can be chained.</returns>
+    /// <remarks>
+    /// A raw <c>ORDER BY</c> literal set with <see cref="ISelectQueryBuilder.OrderBy(string)"/> and the offset set with <see cref="ISelectQueryBuilder.Skip(int)"/> are left unchanged.
+    /// The offset is emitted only when <see cref="ISelectQueryBuilder.Take(int)"/> is later called with a positive count.
+    /// </remarks>
     public override ISelectQueryBuilder SelectCountAll()
     {
         selectedColumns.Clear();
@@ -26,7 +33,20 @@ public class MySqlSelectQueryBuilder : BaseSelectQueryBuilder
         return this;
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the MySQL <c>SELECT</c> statement represented by this builder.
+    /// </summary>
+    /// <returns>The <c>SELECT</c> text, with leading and trailing whitespace removed.</returns>
+    /// <remarks>
+    /// Clauses are written in this order: <c>SELECT</c>, optional <c>DISTINCT</c>, the select list, <c>FROM</c>, joins, <c>WHERE</c>, <c>GROUP BY</c>, <c>HAVING</c>, <c>ORDER BY</c>, and <c>LIMIT</c>.
+    /// A positive row limit is written as <c>LIMIT count</c>. When the offset is also positive, it is written as <c>LIMIT offset,count</c>.
+    /// An offset is omitted unless the row limit is also positive.
+    /// An empty select list emits <c>Table.*</c> when one table is selected and <c>*</c> otherwise.
+    /// </remarks>
+    /// <exception cref="Exception">
+    /// Thrown when a <c>HAVING</c> clause is present and no <c>GROUP BY</c> column has been added,
+    /// or when a condition compares <see langword="null"/> or <see cref="DBNull.Value"/> with an operator other than <see cref="ComparisonOperator.EqualTo"/> or <see cref="ComparisonOperator.NotEqualTo"/>.
+    /// </exception>
     public override string BuildQuery()
     {
         var query = new StringBuilder();
@@ -185,6 +205,13 @@ public class MySqlSelectQueryBuilder : BaseSelectQueryBuilder
         return query.ToString().Trim();
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Wraps an identifier in MySQL backticks.
+    /// </summary>
+    /// <param name="identifier">The table, column, or alias to quote.</param>
+    /// <returns><paramref name="identifier"/> wrapped in backtick characters.</returns>
+    /// <remarks>
+    /// Characters already in <paramref name="identifier"/>, including backticks, are copied unchanged.
+    /// </remarks>
     protected override string EncloseIdentifier(string identifier) => string.Concat('`', identifier, '`');
 }

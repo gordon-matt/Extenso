@@ -8,16 +8,22 @@ using Microsoft.EntityFrameworkCore;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the read only entity framework repository.
+/// An <see cref="IReadOnlyRepository{TEntity}"/> that reads entities with Entity Framework Core.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TEntity">The entity type. It must implement <see cref="IEntity"/>.</typeparam>
+/// <remarks>
+/// Each operation creates a <see cref="DbContext"/> from <see cref="IDbContextFactory"/> and disposes that context when the operation completes.
+/// <see cref="OpenConnection"/> keeps its context alive until the returned connection is disposed.
+/// <see cref="ContextOptions.CommandTimeout"/> and <see cref="ContextOptions.Transaction"/> are applied when they are set.
+/// Queries built from <see cref="SearchOptions{TEntity}"/> are not tracked.
+/// </remarks>
 public class ReadOnlyEntityFrameworkRepository<TEntity> : IReadOnlyRepository<TEntity>, IEntityFrameworkRepository
     where TEntity : class, IEntity
 {
     #region Non-Public Members
 
     /// <summary>
-    /// The context factory.
+    /// The factory that creates a <see cref="DbContext"/> for each operation.
     /// </summary>
     protected IDbContextFactory contextFactory;
 
@@ -26,9 +32,9 @@ public class ReadOnlyEntityFrameworkRepository<TEntity> : IReadOnlyRepository<TE
     #region Constructor
 
     /// <summary>
-    /// Initializes a new instance of the ReadOnlyEntityFrameworkRepository class.
+    /// Initializes a new instance of the <see cref="ReadOnlyEntityFrameworkRepository{TEntity}"/> class.
     /// </summary>
-    /// <param name="contextFactory">The context factory.</param>
+    /// <param name="contextFactory">The factory that creates a <see cref="DbContext"/> for each operation.</param>
     public ReadOnlyEntityFrameworkRepository(IDbContextFactory contextFactory)
     {
         this.contextFactory = contextFactory;
@@ -58,12 +64,7 @@ public class ReadOnlyEntityFrameworkRepository<TEntity> : IReadOnlyRepository<TE
         return new EntityFrameworkRepositoryConnection<TEntity>(otherConnection.Context, false);
     }
 
-    /// <summary>
-    /// Gets the stream.
-    /// </summary>
-    /// <param name="options">The options.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>The stream.</returns>
+    /// <inheritdoc/>
     public virtual async IAsyncEnumerable<TEntity> StreamAsync(
         SearchOptions<TEntity> options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -323,11 +324,16 @@ public class ReadOnlyEntityFrameworkRepository<TEntity> : IReadOnlyRepository<TE
     #endregion IEntityFrameworkRepository<TEntity> Members
 
     /// <summary>
-    /// Builds the base query.
+    /// Builds the no-tracking query described by <paramref name="options"/>, including tags, related data, filters, and ordering.
     /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="options">The options.</param>
-    /// <returns>The base query.</returns>
+    /// <param name="context">The context to query.</param>
+    /// <param name="options">The search options. Paging is not applied here.</param>
+    /// <returns>The filtered and ordered query.</returns>
+    /// <remarks>
+    /// <see cref="SearchOptions{TEntity}.CallSiteTag"/> is added when <see cref="GlobalRepositoryOptions.TagWithCallSite"/> and <see cref="SearchOptions{TEntity}.TagWithCallSite"/> are both <see langword="true"/>.
+    /// <see cref="SearchOptions{TEntity}.SplitQuery"/> is applied only after a non-null <see cref="SearchOptions{TEntity}.Include"/>.
+    /// <see cref="ApplyMandatoryFilters"/> runs unless <see cref="SearchOptions{TEntity}.IgnoreMandatoryFilters"/> is <see langword="true"/>.
+    /// </remarks>
     protected IQueryable<TEntity> BuildBaseQuery(DbContext context, SearchOptions<TEntity> options)
     {
         var query = context.Set<TEntity>().AsNoTracking();
@@ -378,20 +384,20 @@ public class ReadOnlyEntityFrameworkRepository<TEntity> : IReadOnlyRepository<TE
     }
 
     /// <summary>
-    /// Applies the mandatory filters.
+    /// Adds filters that every query for this repository must include.
     /// </summary>
-    /// <param name="predicate">The predicate to apply.</param>
-    /// <param name="filters">The filters.</param>
-    /// <returns>The mandatory filters.</returns>
+    /// <param name="predicate">The filter already built from <see cref="SearchOptions{TEntity}.Query"/>, or a match-all filter when that query is <see langword="null"/>.</param>
+    /// <param name="filters">The values from <see cref="SearchOptions{TEntity}.MandatoryFilters"/>.</param>
+    /// <returns><paramref name="predicate"/> unchanged. A derived repository overrides this method to combine <paramref name="filters"/> into the filter.</returns>
     protected virtual Expression<Func<TEntity, bool>> ApplyMandatoryFilters(Expression<Func<TEntity, bool>> predicate, IDictionary<string, object> filters) => predicate;
 
     /// <summary>
-    /// Applies the paging.
+    /// Limits <paramref name="query"/> to the requested page when both the page number and the page size are greater than zero.
     /// </summary>
-    /// <typeparam name="T">The type of the value.</typeparam>
-    /// <param name="query">The query.</param>
-    /// <param name="options">The options.</param>
-    /// <returns>The paging.</returns>
+    /// <typeparam name="T">The type of the items in <paramref name="query"/>.</typeparam>
+    /// <param name="query">The query to page.</param>
+    /// <param name="options">The page number and page size. See <see cref="SearchOptions{TEntity}.PageNumber"/>.</param>
+    /// <returns><paramref name="query"/> limited to that page, or <paramref name="query"/> unchanged when paging is not requested.</returns>
     protected static IQueryable<T> ApplyPaging<T>(IQueryable<T> query, SearchOptions<TEntity> options)
     {
         if (options.PageSize > 0 && options.PageNumber > 0)

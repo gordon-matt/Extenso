@@ -4,15 +4,18 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.Foundation;
 
 /// <summary>
-/// Represents the foundation tabs provider.
+/// Writes Foundation 6 tabs markup.
 /// </summary>
 public class FoundationTabsProvider : ITabsProvider
 {
     private readonly string tabsId;
 
     /// <summary>
-    /// Initializes a new instance of the FoundationTabsProvider class.
+    /// Initializes the provider and assigns a generated <c>id</c> in the form <c>tabs-{guid}</c> for the tab list and tab content.
     /// </summary>
+    /// <remarks>
+    /// This <c>id</c> is separate from <see cref="Tabs.Id"/>.
+    /// </remarks>
     public FoundationTabsProvider()
     {
         tabsId = $"tabs-{Guid.NewGuid()}";
@@ -21,10 +24,10 @@ public class FoundationTabsProvider : ITabsProvider
     #region ITabsProvider Members
 
     /// <summary>
-    /// Begins the tabs.
+    /// Writes no markup for the tab set element.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set supplied by the builder. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup. The value is not read.</param>
     public void BeginTabs(Tabs tabs, TextWriter writer)
     {
         //var builder = new FluentTagBuilder("div", TagRenderMode.StartTag)
@@ -36,22 +39,24 @@ public class FoundationTabsProvider : ITabsProvider
     }
 
     /// <summary>
-    /// Begins the tabs header.
+    /// Writes the opening <c>ul</c> with class <c>tabs</c>, attribute <c>data-tabs</c>, and the generated <c>id</c>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabsHeader(TextWriter writer) => writer.Write($@"<ul class=""tabs"" data-tabs id=""{tabsId}"">");
 
     /// <summary>
-    /// Begins the tab content.
+    /// Writes the opening <c>div</c> with class <c>tabs-content</c> and <c>data-tabs-content</c> set to the generated <c>id</c>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabContent(TextWriter writer) => writer.Write($@"<div class=""tabs-content"" data-tabs-content=""{tabsId}"">");
 
     /// <summary>
-    /// Begins the tab panel.
+    /// Writes the opening <c>div</c> for one Foundation 6 tab panel.
+    /// The element has <c>id</c> <see cref="TabPanel.Id"/> and class <c>tabs-panel</c>.
+    /// When <see cref="TabPanel.IsActive"/> is <see langword="true"/>, it also has class <c>is-active</c>.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="panel">The panel that supplies the <c>id</c> and active state.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabPanel(TabPanel panel, TextWriter writer)
     {
         var builder = new TagBuilder("div")
@@ -71,31 +76,33 @@ public class FoundationTabsProvider : ITabsProvider
     }
 
     /// <summary>
-    /// Performs the end tab panel operation.
+    /// Writes the closing <c>div</c> tag for the panel opened by <see cref="BeginTabPanel"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabPanel(TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end tabs header operation.
+    /// Writes the closing <c>ul</c> tag for the header opened by <see cref="BeginTabsHeader"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabsHeader(TextWriter writer) => writer.Write("</ul>");
 
     /// <summary>
-    /// Performs the end tabs operation.
+    /// Writes the closing <c>div</c> tag for the content region opened by <see cref="BeginTabContent"/>.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabs(Tabs tabs, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Writes the tab.
+    /// Writes one Foundation 6 tab header as an <c>li</c> with class <c>tabs-title</c> containing an <c>a</c>.
+    /// The anchor text is <paramref name="label"/>, <c>data-tabs-target</c> is <paramref name="tabId"/>, and <c>href</c> is <c>#</c> plus <paramref name="tabId"/>.
+    /// When <paramref name="isActive"/> is <see langword="true"/>, the <c>li</c> also has class <c>is-active</c> and the anchor has <c>aria-selected</c> <c>true</c>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
-    /// <param name="label">The label.</param>
-    /// <param name="tabId">The tab identifier.</param>
-    /// <param name="isActive">The is active.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="label">The visible text of the tab.</param>
+    /// <param name="tabId">The panel identifier written into <c>data-tabs-target</c> and <c>href</c>.</param>
+    /// <param name="isActive"><see langword="true"/> to mark the tab active; otherwise, <see langword="false"/>.</param>
     public void WriteTab(TextWriter writer, string label, string tabId, bool isActive)
     {
         if (isActive)

@@ -94,7 +94,7 @@ public static class ObjectExtensions
         public object ConvertTo(Type conversionType) => conversionType == typeof(Guid) ? new Guid(source.ToString()) : Convert.ChangeType(source, conversionType);
 
         /// <summary>
-        /// Creates a System.Dynamic.ExpandoObject from the given System.Object.
+        /// Creates an <see cref="ExpandoObject"/> from the given <see cref="object"/>.
         /// </summary>
         /// <returns>An ExpandoObject containing elements whose keys and values represent the public properties of source and the values thereof.</returns>
         public ExpandoObject ToExpando()
@@ -200,7 +200,7 @@ public static class ObjectExtensions
         /// Serializes the specified object to a JSON string. A parameter specifies the serializer settings.
         /// </summary>
         /// <param name="settings">
-        /// The Newtonsoft.Json.JsonSerializerSettings used to serialize the object. If this
+        /// The <see cref="JsonSerializerSettings"/> used to serialize the object. If this
         /// is null, default serialization settings will be used.
         /// </param>
         /// <returns>A JSON string representation of the object.</returns>

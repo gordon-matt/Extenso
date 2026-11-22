@@ -3,7 +3,7 @@
 namespace Extenso.Collections;
 
 /// <summary>
-/// Provides a set of static methods for querying and manipulating objects that implement System.Collections.Generic.IDictionary`2.
+/// Provides a set of static methods for querying and manipulating objects that implement <see cref="IDictionary{TKey, TValue}"/>.
 /// </summary>
 public static class DictionaryExtensions
 {
@@ -43,15 +43,15 @@ public static class DictionaryExtensions
         }
 
         /// <summary>
-        /// Inverts the elements in the entire System.Collections.Generic.IDictionary`2 so that the values become the keys and the keys become the values.
+        /// Inverts the elements in the entire <see cref="IDictionary{TKey, TValue}"/> so that the values become the keys and the keys become the values.
         /// </summary>
-        /// <returns>A new System.Collections.Generic.IDictionary`2 that is the inverse of the original.</returns>
+        /// <returns>A new <see cref="Dictionary{TValue, TKey}"/> that is the inverse of the original.</returns>
         public Dictionary<TValue, TKey> Invert() => source.ToDictionary(k => k.Value, k => k.Key);
 
         /// <summary>
-        /// Produces a new System.Collections.Specialized.NameValueCollection containing the keys and values from the given System.Collections.IDictionary`2.
+        /// Produces a new <see cref="NameValueCollection"/> containing the keys and values from the given <see cref="IDictionary{TKey, TValue}"/>.
         /// </summary>
-        /// <returns>A System.Collections.Specialized.NameValueCollection containing the keys and values from source.</returns>
+        /// <returns>A <see cref="NameValueCollection"/> containing the keys and values from source.</returns>
         public NameValueCollection ToNameValueCollection()
         {
             var nameValueCollection = new NameValueCollection();
@@ -67,8 +67,8 @@ public static class DictionaryExtensions
         /// <summary>
         /// Produces the set union of two dictionaries.
         /// </summary>
-        /// <param name="other">The System.Collections.IDictionary`2 whose distinct elements form the second set for the union.</param>
-        /// <returns>A new System.Collections.Dictionary`2 that contains the elements from both input sequences, excluding duplicates.</returns>
+        /// <param name="other">The <see cref="IDictionary{TKey, TValue}"/> whose distinct elements form the second set for the union.</param>
+        /// <returns>A new <see cref="Dictionary{TKey, TValue}"/> that contains the elements from both input sequences, excluding duplicates.</returns>
         public Dictionary<TKey, TValue> Union(IDictionary<TKey, TValue> other)
         {
             var result = new Dictionary<TKey, TValue>(source);

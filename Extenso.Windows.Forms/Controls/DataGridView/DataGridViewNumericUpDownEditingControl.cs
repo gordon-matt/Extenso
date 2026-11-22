@@ -4,7 +4,7 @@ using System.ComponentModel;
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Defines the editing control for the DataGridViewNumericUpDownCell custom cell type.
+/// Edits a <see cref="DataGridViewNumericUpDownCell"/> and reports value changes to the owning <see cref="DataGridView"/>.
 /// </summary>
 [ToolboxItem(false)]
 internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGridViewEditingControl
@@ -19,7 +19,7 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     private bool valueChanged;
 
     /// <summary>
-    /// Constructor of the editing control class
+    /// Initializes a new instance of the <see cref="DataGridViewNumericUpDownEditingControl"/> class that is excluded from the tab order.
     /// </summary>
     public DataGridViewNumericUpDownEditingControl()
     {
@@ -28,7 +28,7 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Property which caches the grid that uses this editing control
+    /// Gets or sets the <see cref="DataGridView"/> that owns the editing control.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual DataGridView EditingControlDataGridView
@@ -39,8 +39,10 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
 
     // Beginning of the IDataGridViewEditingControl interface implementation
     /// <summary>
-    /// Property which represents the current formatted value of the editing control
+    /// Gets or sets the formatted text of the editing control.
     /// </summary>
+    /// <remarks>The getter returns the same text as <see cref="GetEditingControlFormattedValue"/>.</remarks>
+    /// <exception cref="InvalidCastException">Thrown when the assigned value is not a <see cref="string"/>.</exception>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual object EditingControlFormattedValue
     {
@@ -49,7 +51,7 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Property which represents the row in which the editing control resides
+    /// Gets or sets the index of the row that contains the cell being edited.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual int EditingControlRowIndex
@@ -59,7 +61,7 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Property which indicates whether the value of the editing control has changed or not
+    /// Gets or sets a value indicating whether the edited value has changed.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual bool EditingControlValueChanged
@@ -69,21 +71,23 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Property which determines which cursor must be used for the editing panel,
-    /// i.e. the parent of the editing control.
+    /// Gets the cursor shown for the editing panel, which is <see cref="Cursors.Default"/>.
     /// </summary>
     public virtual Cursor EditingPanelCursor => Cursors.Default;
 
     /// <summary>
-    /// Property which indicates whether the editing control needs to be repositioned
-    /// when its value changes.
+    /// Gets a value indicating whether the grid should reposition the control when its value changes. This control returns <see langword="false"/>.
     /// </summary>
     public virtual bool RepositionEditingControlOnValueChange => false;
 
     /// <summary>
-    /// Method called by the grid before the editing control is shown so it can adapt to the
-    /// provided cell style.
+    /// Applies the cell font, colors, and alignment to the editing control.
     /// </summary>
+    /// <param name="dataGridViewCellStyle">The style to copy onto the control.</param>
+    /// <remarks>
+    /// A background color with an alpha below 255 is made opaque and also assigned to the grid's editing panel, because <see cref="NumericUpDown"/> does not paint a transparent background.
+    /// Alignment is converted with <see cref="DataGridViewNumericUpDownCell.TranslateAlignment"/>.
+    /// </remarks>
     public virtual void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle)
     {
         this.Font = dataGridViewCellStyle.Font;
@@ -103,9 +107,18 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Method called by the grid on keystrokes to determine if the editing control is
-    /// interested in the key or not.
+    /// Determines whether the editing control handles the specified key.
     /// </summary>
+    /// <param name="keyData">The key that was pressed. Only the key code is examined; modifiers are ignored.</param>
+    /// <param name="dataGridViewWantsInputKey"><see langword="true"/> when the grid wants to handle the key; otherwise, <see langword="false"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when this control handles the key.
+    /// Right and Left are handled unless the caret is already at the edge the key would move past, taking <see cref="Control.RightToLeft"/> into account.
+    /// Down is handled while <see cref="NumericUpDown.Value"/> is above <see cref="NumericUpDown.Minimum"/>, and Up is handled while it is below <see cref="NumericUpDown.Maximum"/>.
+    /// Home and End are handled unless the entire text is selected.
+    /// Delete is handled when the selection is not empty or the caret is not at the end of the text.
+    /// For every other key, the result is the opposite of <paramref name="dataGridViewWantsInputKey"/>.
+    /// </returns>
     public virtual bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)
     {
         switch (keyData & Keys.KeyCode)
@@ -191,8 +204,10 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Returns the current value of the editing control.
+    /// Returns the current value formatted with <see cref="NumericUpDown.DecimalPlaces"/> and, when requested, the thousands separator.
     /// </summary>
+    /// <param name="context">The formatting context. While the value is read, the control's user-edit flag is set to <see langword="false"/> when <see cref="DataGridViewDataErrorContexts.Display"/> is included and to <see langword="true"/> otherwise, so a paint pass does not push the value to the minimum or maximum.</param>
+    /// <returns>The formatted value. The previous user-edit flag is restored before the method returns.</returns>
     public virtual object GetEditingControlFormattedValue(DataGridViewDataErrorContexts context)
     {
         bool userEdit = this.UserEdit;
@@ -209,9 +224,9 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Called by the grid to give the editing control a chance to prepare itself for
-    /// the editing session.
+    /// Selects all of the text in the inner text box, or moves the caret to the end of that text.
     /// </summary>
+    /// <param name="selectAll"><see langword="true"/> to select all text; <see langword="false"/> to place the caret at the end.</param>
     public virtual void PrepareEditingControlForEdit(bool selectAll)
     {
         if (this.Controls[1] is TextBox textBox)
@@ -230,9 +245,10 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Listen to the KeyPress notification to know when the value changed, and
-    /// notify the grid of the change.
+    /// Notifies the grid when a digit, decimal separator, group separator, or negative sign is pressed.
     /// </summary>
+    /// <param name="e">The key-press data.</param>
+    /// <remarks>Separators are recognized only when the current culture's separator is a single character equal to the key.</remarks>
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
         base.OnKeyPress(e);
@@ -272,8 +288,9 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// Listen to the ValueChanged notification to forward the change to the grid.
+    /// Notifies the grid when the value changes while the control has focus.
     /// </summary>
+    /// <param name="e">The event data.</param>
     protected override void OnValueChanged(EventArgs e)
     {
         base.OnValueChanged(e);
@@ -285,9 +302,10 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     }
 
     /// <summary>
-    /// A few keyboard messages need to be forwarded to the inner textbox of the
-    /// NumericUpDown control so that the first character pressed appears in it.
+    /// Forwards the keyboard message to the inner text box so the first typed character appears there.
     /// </summary>
+    /// <param name="m">The window message to forward.</param>
+    /// <returns><see langword="true"/> when the inner text box received the message; otherwise, the base result.</returns>
     protected override bool ProcessKeyEventArgs(ref Message m)
     {
         if (this.Controls[1] is TextBox textBox)
@@ -308,8 +326,7 @@ internal class DataGridViewNumericUpDownEditingControl : NumericUpDown, IDataGri
     // End of the IDataGridViewEditingControl interface implementation
 
     /// <summary>
-    /// Small utility function that updates the local dirty state and
-    /// notifies the grid of the value change.
+    /// Marks the edited value as changed and notifies the grid once.
     /// </summary>
     private void NotifyDataGridViewOfValueChange()
     {

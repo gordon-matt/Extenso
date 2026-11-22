@@ -3,7 +3,7 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.KendoUI;
 
 /// <summary>
-/// Represents the kendo bootstrap4ui provider.
+/// Renders Kendo UI accordions, tabs, and modals, and Bootstrap 4 panels.
 /// </summary>
 public class KendoBootstrap4UIProvider : Bootstrap4UIProvider
 {
@@ -13,18 +13,28 @@ public class KendoBootstrap4UIProvider : Bootstrap4UIProvider
 
     #region IExtensoUIProvider Members
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="KendoUIAccordionProvider"/> that writes accordion markup.
+    /// </summary>
     public override IAccordionProvider AccordionProvider => accordionProvider ??= new KendoUIAccordionProvider(this);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="KendoUIModalProvider"/> that writes modal markup.
+    /// </summary>
     public override IModalProvider ModalProvider => modalProvider ??= new KendoUIModalProvider(this);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="KendoUITabsProvider"/> that writes tab markup.
+    /// </summary>
     public override ITabsProvider TabsProvider => tabsProvider ??= new KendoUITabsProvider(this);
 
     #endregion IExtensoUIProvider Members
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the Kendo UI button classes for <paramref name="state"/>.
+    /// </summary>
+    /// <param name="state">The visual state to map.</param>
+    /// <returns><c>k-primary k-button</c> for <see cref="State.Primary"/>, and <c>k-button</c> for every other value.</returns>
     protected override string GetButtonCssClass(State state) => state switch
     {
         State.Primary => "k-primary k-button",

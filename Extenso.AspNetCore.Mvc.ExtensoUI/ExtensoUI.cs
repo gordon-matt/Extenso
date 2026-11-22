@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the extenso UI.
+/// Renders accordions, tabs, panels, modals, and buttons through an <see cref="IExtensoUIProvider"/>.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TModel">The type of the view model.</typeparam>
 public class ExtensoUI<TModel>
 {
     private readonly IHtmlHelper<TModel> html;
@@ -20,18 +20,19 @@ public class ExtensoUI<TModel>
     }
 
     /// <summary>
-    /// Renders the scripts.
+    /// Returns the script content queued by the active provider.
     /// </summary>
-    /// <returns>The scripts.</returns>
+    /// <returns>The provider's script content.</returns>
     public IHtmlContent RenderScripts() => provider.RenderScripts();
 
     #region Accordion
 
     /// <summary>
-    /// Begins the value.
+    /// Assigns the active provider to <paramref name="accordion"/> and returns a builder that writes it.
     /// </summary>
-    /// <param name="accordion">The accordion.</param>
-    /// <returns>The t accordion builder.</returns>
+    /// <param name="accordion">The accordion to render.</param>
+    /// <returns>The builder that writes the closing markup when disposed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="accordion"/> is <see langword="null"/>.</exception>
     public AccordionBuilder<TModel> Begin(Accordion accordion)
     {
         if (accordion == null)
@@ -48,43 +49,43 @@ public class ExtensoUI<TModel>
     #region Buttons
 
     /// <summary>
-    /// Gets the modal launch button.
+    /// Returns a button that opens the modal identified by <paramref name="modalId"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal launch button.</returns>
+    /// <param name="modalId">The identifier of the modal to open.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The launch button from the active <see cref="IModalProvider"/>.</returns>
     public IHtmlContent ModalLaunchButton(string modalId, string text, object htmlAttributes = null) => provider.ModalProvider.ModalLaunchButton(modalId, text, htmlAttributes);
 
     /// <summary>
-    /// Gets the action link.
+    /// Returns an anchor for the specified action, styled for <paramref name="state"/>.
     /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="actionName">The action name.</param>
-    /// <param name="controllerName">The controller name.</param>
-    /// <param name="routeValues">The route values.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The action link.</returns>
+    /// <param name="text">The link text.</param>
+    /// <param name="state">The visual state that selects the link's CSS class.</param>
+    /// <param name="actionName">The name of the target action.</param>
+    /// <param name="controllerName">The name of the target controller.</param>
+    /// <param name="routeValues">The route values for the URL, or <see langword="null"/>.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the anchor, or <see langword="null"/>.</param>
+    /// <returns>The anchor from the active provider.</returns>
     public IHtmlContent ActionLink(string text, State state, string actionName, string controllerName, object routeValues = null, object htmlAttributes = null) => provider.ActionLink(html, text, state, actionName, controllerName, routeValues, htmlAttributes);
 
     /// <summary>
-    /// Gets the button.
+    /// Returns a button styled for <paramref name="state"/>.
     /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="onClick">The on click.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The button.</returns>
+    /// <param name="text">The button text.</param>
+    /// <param name="state">The visual state that selects the button's CSS class.</param>
+    /// <param name="onClick">The script for the <c>onclick</c> attribute, or <see langword="null"/> to omit that attribute.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The button from the active provider.</returns>
     public IHtmlContent Button(string text, State state, string onClick = null, object htmlAttributes = null) => provider.Button(text, state, onClick, htmlAttributes);
 
     /// <summary>
-    /// Submits the button.
+    /// Returns a submit button styled for <paramref name="state"/>.
     /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The button.</returns>
+    /// <param name="text">The button text.</param>
+    /// <param name="state">The visual state that selects the button's CSS class.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The submit button from the active provider.</returns>
     public IHtmlContent SubmitButton(string text, State state, object htmlAttributes = null) => provider.SubmitButton(text, state, htmlAttributes);
 
     #endregion Buttons
@@ -92,10 +93,11 @@ public class ExtensoUI<TModel>
     #region Modal (Dialog)
 
     /// <summary>
-    /// Begins the value.
+    /// Assigns the active provider to <paramref name="modal"/> and returns a builder that writes it.
     /// </summary>
-    /// <param name="modal">The modal.</param>
-    /// <returns>The t modal builder.</returns>
+    /// <param name="modal">The modal to render.</param>
+    /// <returns>The builder that writes the closing markup when disposed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="modal"/> is <see langword="null"/>.</exception>
     public ModalBuilder<TModel> Begin(Modal modal)
     {
         if (modal == null)
@@ -112,10 +114,11 @@ public class ExtensoUI<TModel>
     #region Panel
 
     /// <summary>
-    /// Begins the value.
+    /// Assigns the active provider to <paramref name="panel"/> and returns a builder that writes it.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <returns>The t panel builder.</returns>
+    /// <param name="panel">The panel to render.</param>
+    /// <returns>The builder that writes the closing markup when disposed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="panel"/> is <see langword="null"/>.</exception>
     public PanelBuilder<TModel> Begin(Panel panel)
     {
         if (panel == null)
@@ -132,10 +135,11 @@ public class ExtensoUI<TModel>
     #region Tabs
 
     /// <summary>
-    /// Begins the value.
+    /// Assigns the active provider to <paramref name="tabs"/> and returns a builder that writes it.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <returns>The t tabs builder.</returns>
+    /// <param name="tabs">The tab set to render.</param>
+    /// <returns>The builder that writes the closing markup when disposed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> is <see langword="null"/>.</exception>
     public TabsBuilder<TModel> Begin(Tabs tabs)
     {
         if (tabs == null)

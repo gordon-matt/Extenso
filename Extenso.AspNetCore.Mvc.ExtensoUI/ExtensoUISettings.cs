@@ -3,15 +3,15 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Provides extenso UI settings.
+/// Stores the UI providers used when a view does not supply one.
 /// </summary>
 public static class ExtensoUISettings
 {
     /// <summary>
-    /// Performs the init operation.
+    /// Replaces the stored providers with <paramref name="defaultAdminProvider"/> and <paramref name="defaultFrontendProvider"/> and clears area registrations.
     /// </summary>
-    /// <param name="defaultAdminProvider">The default admin provider.</param>
-    /// <param name="defaultFrontendProvider">The default frontend provider.</param>
+    /// <param name="defaultAdminProvider">The provider used when no area provider matches.</param>
+    /// <param name="defaultFrontendProvider">The frontend provider to store.</param>
     public static void Init(
         IExtensoUIProvider defaultAdminProvider,
         IExtensoUIProvider defaultFrontendProvider)
@@ -22,25 +22,34 @@ public static class ExtensoUISettings
     }
 
     /// <summary>
-    /// Gets or sets the area UI providers.
+    /// Gets the providers registered for MVC areas.
     /// </summary>
+    /// <remarks>
+    /// The dictionary is <see langword="null"/> until <see cref="Init"/> runs. <see cref="RegisterAreaUIProvider"/> does not replace a provider already registered for the same area.
+    /// </remarks>
     public static Dictionary<string, IExtensoUIProvider> AreaUIProviders { get; private set; }
 
     /// <summary>
-    /// Gets or sets the default admin provider.
+    /// Gets the provider used when no area-specific provider matches.
     /// </summary>
     public static IExtensoUIProvider DefaultAdminProvider { get; private set; }
 
     /// <summary>
-    /// Gets or sets the default frontend provider.
+    /// Gets the frontend provider supplied to <see cref="Init"/>.
     /// </summary>
+    /// <remarks>
+    /// <see cref="ExtensoUI{TModel}"/> and <see cref="HtmlHelperExtensions"/> fall back to <see cref="DefaultAdminProvider"/>.
+    /// </remarks>
     public static IExtensoUIProvider DefaultFrontendProvider { get; private set; }
 
     /// <summary>
-    /// Registers the area UI provider.
+    /// Registers <paramref name="provider"/> for <paramref name="area"/> when that area has no provider yet.
     /// </summary>
-    /// <param name="area">The area.</param>
-    /// <param name="provider">The provider.</param>
+    /// <param name="area">The MVC area name.</param>
+    /// <param name="provider">The provider to use for the area.</param>
+    /// <remarks>
+    /// Call <see cref="Init"/> before registering areas. A second registration for the same <paramref name="area"/> is ignored.
+    /// </remarks>
     public static void RegisterAreaUIProvider(string area, IExtensoUIProvider provider)
     {
         if (!AreaUIProviders.ContainsKey(area))

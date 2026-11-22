@@ -13,14 +13,14 @@ public static class TypeExtensions
         /// <summary>
         /// Returns the default value for the given type.
         /// </summary>
-        /// <returns>The default value of the given type, if it is a value type; otherwise false.</returns>
+        /// <returns>The default value of the given type, if it is a value type; otherwise, <see langword="null"/>.</returns>
         public object GetDefaultValue() => source.IsValueType ? Activator.CreateInstance(source) : null;
 
         /// <summary>
-        /// Returns a collection of System.Reflection.MethodInfo for all extension methods for the given type in the specified assembly.
+        /// Returns a collection of <see cref="MethodInfo"/> for all extension methods for the given type in the specified assembly.
         /// </summary>
-        /// <param name="extensionsAssembly">The System.Reflection.Assembly in which to search for extension methods for the given type.</param>
-        /// <returns>A collection of System.Reflection.MethodInfo for all extension methods for type in extensionsAssembly.</returns>
+        /// <param name="extensionsAssembly">The <see cref="Assembly"/> in which to search for extension methods for the given type.</param>
+        /// <returns>A collection of <see cref="MethodInfo"/> for all extension methods for type in extensionsAssembly.</returns>
         public IEnumerable<MethodInfo> GetExtensionMethods(Assembly extensionsAssembly) =>
             from t in extensionsAssembly.GetTypes()
             where !t.GetTypeInfo().IsGenericType && !t.IsNested
@@ -30,25 +30,25 @@ public static class TypeExtensions
             select m;
 
         /// <summary>
-        /// A System.Reflection.MethodInfo for the specified extension method for the given type in the specified assembly.
+        /// A <see cref="MethodInfo"/> for the specified extension method for the given type in the specified assembly.
         /// </summary>
-        /// <param name="extensionsAssembly">The System.Reflection.Assembly in which to search for the extension method for the given type.</param>
+        /// <param name="extensionsAssembly">The <see cref="Assembly"/> in which to search for the extension method for the given type.</param>
         /// <param name="name">The name of the specific extension method to find.</param>
-        /// <returns>A System.Reflection.MethodInfo for the specified extension method, if found; otherwise null.</returns>
+        /// <returns>A <see cref="MethodInfo"/> for the specified extension method, if found; otherwise null.</returns>
         public MethodInfo GetExtensionMethod(Assembly extensionsAssembly, string name) =>
             source.GetExtensionMethods(extensionsAssembly).FirstOrDefault(m => m.Name == name);
 
         /// <summary>
-        /// A System.Reflection.MethodInfo for the specified extension method for the given type in the specified
+        /// A <see cref="MethodInfo"/> for the specified extension method for the given type in the specified
         /// assembly that has parameters whose types match those of parameterTypes.
         /// </summary>
-        /// <param name="extensionsAssembly">The System.Reflection.Assembly in which to search for the extension method for the given type.</param>
+        /// <param name="extensionsAssembly">The <see cref="Assembly"/> in which to search for the extension method for the given type.</param>
         /// <param name="name">The name of the specific extension method to find.</param>
         /// <param name="parameterTypes">
-        /// An argument list for the extension method. These must be in the same order and of the same types as the paremeters of the
+        /// An argument list for the extension method. These must be in the same order and of the same types as the parameters of the
         /// extension method being searched for.
         /// </param>
-        /// <returns>A System.Reflection.MethodInfo for the specified extension method, if found; otherwise null.</returns>
+        /// <returns>A <see cref="MethodInfo"/> for the specified extension method, if found; otherwise null.</returns>
         public MethodInfo GetExtensionMethod(Assembly extensionsAssembly, string name, Type[] parameterTypes)
         {
             var methods = (from m in source.GetExtensionMethods(extensionsAssembly)
@@ -90,10 +90,10 @@ public static class TypeExtensions
         }
 
         /// <summary>
-        /// Determines whether this instance is assignable to generic type.
+        /// Determines whether the type, one of its interfaces, or a base type is constructed from the specified generic type definition.
         /// </summary>
-        /// <param name="genericType">The generic type.</param>
-        /// <returns>true when the condition is met; otherwise, false.</returns>
+        /// <param name="genericType">The open generic type definition to test against.</param>
+        /// <returns><see langword="true"/> if the type, one of its interfaces, or a base type is constructed from <paramref name="genericType"/>; otherwise, <see langword="false"/>.</returns>
         public bool IsAssignableToGenericType(Type genericType)
         {
             ArgumentNullException.ThrowIfNull(source);
@@ -212,8 +212,11 @@ public static class TypeExtensions
         /// <summary>
         /// Converts a value type to its nullable equivalent.
         /// </summary>
-        /// <param name="type">The type to convert.</param>
-        /// <returns>The nullable equivalent of type.</returns>
+        /// <returns>
+        /// <see cref="Nullable{T}"/> when this type is a non-nullable value type;
+        /// this type when it is already nullable;
+        /// <see langword="null"/> when this type is <see langword="null"/>, <see cref="void"/>, or not a value type.
+        /// </returns>
         public Type ToNullable() => source is null
             ? null
             : source.IsNullable()

@@ -1,16 +1,19 @@
 ﻿namespace Extenso.Windows.Forms;
 
 /// <summary>
-/// Provides extension methods for forms.
+/// Provides extension methods for <see cref="Form"/>.
 /// </summary>
 public static class FormExtensions
 {
     extension(Form form)
     {
         /// <summary>
-        /// Performs the center to parent operation.
+        /// Moves the form so that it is centered over another form.
         /// </summary>
-        /// <param name="parentForm">The parent form.</param>
+        /// <param name="parentForm">The form to center over. When this is <see langword="null"/>, the location is left unchanged.</param>
+        /// <remarks>
+        /// The method sets <see cref="Form.Location"/>. A parent whose location or size is <see cref="Point.Empty"/> or <see cref="Size.Empty"/> is ignored by the overload that performs the placement.
+        /// </remarks>
         public void CenterToParent(Form parentForm)
         {
             if (parentForm is not null)
@@ -20,18 +23,22 @@ public static class FormExtensions
         }
 
         /// <summary>
-        /// Performs the center to parent operation.
+        /// Moves the form so that it is centered over a rectangle.
         /// </summary>
-        /// <param name="parentLocation">The parent location.</param>
-        /// <param name="parentSize">The parent size.</param>
+        /// <param name="parentLocation">The upper-left corner of the rectangle to center over.</param>
+        /// <param name="parentSize">The size of the rectangle to center over.</param>
         public void CenterToParent(Point parentLocation, Size parentSize) =>
             CenterToParent(form, parentLocation, new Point(parentSize));
 
         /// <summary>
-        /// Performs the center to parent operation.
+        /// Moves the form so that it is centered over a rectangle.
         /// </summary>
-        /// <param name="parentLocation">The parent location.</param>
-        /// <param name="parentSize">The parent size.</param>
+        /// <param name="parentLocation">The upper-left corner of the rectangle to center over.</param>
+        /// <param name="parentSize">The width (<see cref="Point.X"/>) and height (<see cref="Point.Y"/>) of the rectangle to center over.</param>
+        /// <remarks>
+        /// The location is left unchanged when <paramref name="parentLocation"/> or <paramref name="parentSize"/> equals the default <see cref="Point"/>.
+        /// Coordinates are calculated with integer division.
+        /// </remarks>
         public void CenterToParent(Point parentLocation, Point parentSize)
         {
             if (parentLocation != default && parentSize != default)

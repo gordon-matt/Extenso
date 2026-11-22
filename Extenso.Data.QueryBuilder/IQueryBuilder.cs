@@ -6,13 +6,13 @@
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Defines the contract for the query builder.
+/// Defines a builder that produces a SQL query string.
 /// </summary>
 public interface IQueryBuilder
 {
     /// <summary>
-    /// Builds the query.
+    /// Returns the SQL text for this query.
     /// </summary>
-    /// <returns>The query.</returns>
+    /// <returns>The SQL statement represented by this builder.</returns>
     string BuildQuery();
 }

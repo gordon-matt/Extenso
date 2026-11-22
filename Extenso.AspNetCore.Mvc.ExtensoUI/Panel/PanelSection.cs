@@ -3,26 +3,26 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Specifies the panel section type.
+/// Selects which section of a panel to open.
 /// </summary>
 public enum PanelSectionType : byte
 {
     /// <summary>
-    /// The heading value.
+    /// Selects the panel heading.
     /// </summary>
     Heading,
     /// <summary>
-    /// The body value.
+    /// Selects the panel body.
     /// </summary>
     Body,
     /// <summary>
-    /// The footer value.
+    /// Selects the panel footer.
     /// </summary>
     Footer
 }
 
 /// <summary>
-/// Represents the panel section.
+/// Writes one panel section and writes its closing markup when disposed.
 /// </summary>
 public class PanelSection : IDisposable
 {
@@ -30,7 +30,7 @@ public class PanelSection : IDisposable
     private readonly IExtensoUIProvider provider;
 
     /// <summary>
-    /// Gets or sets the section type.
+    /// Gets the section that this scope opened.
     /// </summary>
     public PanelSectionType SectionType { get; private set; }
 
@@ -44,7 +44,7 @@ public class PanelSection : IDisposable
     }
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Writes the panel section's closing markup.
     /// </summary>
     public void Dispose() => provider.PanelProvider.EndPanelSection(SectionType, textWriter);
 }

@@ -7,7 +7,9 @@ using Microsoft.EntityFrameworkCore.Query;
 namespace Extenso.Mapping;
 
 /// <summary>
-/// A lightweight, simpler alternative to AutoMapper.
+/// Registers and applies object-to-object maps.
+/// Call <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/> to store a mapping function, then <see cref="Map{TSource, TDestination}(TSource)"/> to apply it.
+/// Other methods rewrite query expressions from the source type to the destination type.
 /// </summary>
 public static class ExtensoMapper
 {
@@ -15,11 +17,11 @@ public static class ExtensoMapper
     private static readonly ConcurrentDictionary<TypePair, Func<object, object>> mappings = new();
 
     /// <summary>
-    /// Registers a mapping function for the specified source and destination types.
+    /// Registers the function used to map <typeparamref name="TSource"/> to <typeparamref name="TDestination"/>.
     /// </summary>
-    /// <typeparam name="TSource"></typeparam>
-    /// <typeparam name="TDestination"></typeparam>
-    /// <param name="mapFunc"></param>
+    /// <typeparam name="TSource">The type being mapped from.</typeparam>
+    /// <typeparam name="TDestination">The type being mapped to.</typeparam>
+    /// <param name="mapFunc">The function that creates a <typeparamref name="TDestination"/> from a <typeparamref name="TSource"/>. A later registration for the same pair replaces this one.</param>
     public static void Register<TSource, TDestination>(Func<TSource, TDestination> mapFunc)
     {
         var key = new TypePair(typeof(TSource), typeof(TDestination));
@@ -27,13 +29,14 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps an object of type TSource to TDestination using the registered mapping function.
+    /// Maps <paramref name="source"/> to <typeparamref name="TDestination"/> with the function registered for this pair.
     /// </summary>
-    /// <typeparam name="TSource"></typeparam>
-    /// <typeparam name="TDestination"></typeparam>
-    /// <param name="source"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <typeparam name="TSource">The type being mapped from.</typeparam>
+    /// <typeparam name="TDestination">The type being mapped to.</typeparam>
+    /// <param name="source">The object to map.</param>
+    /// <returns>The <typeparamref name="TDestination"/> produced by the registered function.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No mapping from <typeparamref name="TSource"/> to <typeparamref name="TDestination"/> has been registered.</exception>
     public static TDestination Map<TSource, TDestination>(TSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -46,13 +49,15 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps an object of type sourceType to destinationType using the registered mapping function.
+    /// Maps <paramref name="source"/> with the function registered for <paramref name="sourceType"/> and <paramref name="destinationType"/>.
     /// </summary>
-    /// <param name="source"></param>
-    /// <param name="sourceType"></param>
-    /// <param name="destinationType"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <param name="source">The object to map. The registered function casts it to <paramref name="sourceType"/>.</param>
+    /// <param name="sourceType">The source type the mapping was registered under. This is not taken from the runtime type of <paramref name="source"/>.</param>
+    /// <param name="destinationType">The destination type the mapping was registered under.</param>
+    /// <returns>The object produced by the registered function.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/>, <paramref name="sourceType"/>, or <paramref name="destinationType"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No mapping from <paramref name="sourceType"/> to <paramref name="destinationType"/> has been registered.</exception>
+    /// <exception cref="InvalidCastException"><paramref name="source"/> is not an instance of <paramref name="sourceType"/>.</exception>
     public static object Map(object source, Type sourceType, Type destinationType)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -67,13 +72,15 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps a function for use as an Entity Framework include path
+    /// Rewrites an include path so that it is evaluated against <typeparamref name="TDestination"/> instead of <typeparamref name="TSource"/>.
     /// </summary>
-    /// <typeparam name="TSource"></typeparam>
-    /// <typeparam name="TDestination"></typeparam>
-    /// <typeparam name="TProperty"></typeparam>
-    /// <param name="includePath"></param>
-    /// <returns></returns>
+    /// <typeparam name="TSource">The type the original path is bound to.</typeparam>
+    /// <typeparam name="TDestination">The type the rewritten path is bound to.</typeparam>
+    /// <typeparam name="TProperty">The type of the included member.</typeparam>
+    /// <param name="includePath">The member path to rewrite, such as the lambda passed to an Entity Framework include.</param>
+    /// <returns>A lambda with the same body shape, parameterized by <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>Property names are matched without regard to case. A nested type is substituted when <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/> has a map for that type.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="includePath"/> is <see langword="null"/>.</exception>
     public static Expression<Func<TDestination, TProperty>> MapInclude<TSource, TDestination, TProperty>(
         Expression<Func<TSource, TProperty>> includePath)
     {
@@ -87,32 +94,43 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps an include expression from the source queryable type to the destination queryable type.
+    /// Rewrites an include operator defined on <see cref="IQueryable{TSource}"/> so that it applies to <typeparamref name="TDestination"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source queryable.</typeparam>
-    /// <typeparam name="TDestination">The type of the destination queryable.</typeparam>
-    /// <param name="includeExpression">An expression defining the include operation on the source queryable.</param>
-    /// <returns>A function that applies the mapped include operation to a queryable of the destination type.</returns>
+    /// <typeparam name="TSource">The element type of the original query.</typeparam>
+    /// <typeparam name="TDestination">The element type of the rewritten query.</typeparam>
+    /// <param name="includeExpression">An expression that accepts a query of <typeparamref name="TSource"/> and returns a query with the include applied.</param>
+    /// <returns>A compiled function that applies the rewritten include to a query of <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>Every occurrence of <typeparamref name="TSource"/> in the expression is replaced with <typeparamref name="TDestination"/>. Member lookup during that replacement is case-sensitive.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="includeExpression"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A member or constructor on <typeparamref name="TSource"/> has no match on <typeparamref name="TDestination"/>.</exception>
     public static Func<IQueryable<TDestination>, IQueryable<TDestination>> MapInclude<TSource, TDestination>(
         Expression<Func<IQueryable<TSource>, IQueryable<TSource>>> includeExpression) => MapQuery<TSource, TDestination>(includeExpression);
 
     /// <summary>
-    /// Maps an include expression from TSource to TDestination for Entity Framework.
+    /// Rewrites an ordering operator defined on <see cref="IQueryable{TSource}"/> so that it applies to <typeparamref name="TDestination"/>.
     /// </summary>
-    /// <typeparam name="TSource">The source type</typeparam>
-    /// <typeparam name="TDestination">The destination type</typeparam>
-    /// <param name="orderByExpression">The include expression to map</param>
-    /// <returns>A function that can be used to include related entities in a query</returns>
+    /// <typeparam name="TSource">The element type of the original query.</typeparam>
+    /// <typeparam name="TDestination">The element type of the rewritten query.</typeparam>
+    /// <param name="orderByExpression">An expression that accepts a query of <typeparamref name="TSource"/> and returns the ordered query.</param>
+    /// <returns>A compiled function that applies the rewritten ordering to a query of <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>Every occurrence of <typeparamref name="TSource"/> in the expression is replaced with <typeparamref name="TDestination"/>. Member lookup during that replacement is case-sensitive.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="orderByExpression"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A member or constructor on <typeparamref name="TSource"/> has no match on <typeparamref name="TDestination"/>.</exception>
     public static Func<IQueryable<TDestination>, IQueryable<TDestination>> MapOrderBy<TSource, TDestination>(
         Expression<Func<IQueryable<TSource>, IQueryable<TSource>>> orderByExpression) => MapQuery<TSource, TDestination>(orderByExpression);
 
     /// <summary>
-    /// Maps a predicate for use as an Entity Framework where clause
+    /// Rewrites a predicate so that it is evaluated against <typeparamref name="TDestination"/> instead of <typeparamref name="TSource"/>.
     /// </summary>
-    /// <typeparam name="TSource"></typeparam>
-    /// <typeparam name="TDestination"></typeparam>
-    /// <param name="predicate"></param>
-    /// <returns></returns>
+    /// <typeparam name="TSource">The type the original predicate is bound to.</typeparam>
+    /// <typeparam name="TDestination">The type the rewritten predicate is bound to.</typeparam>
+    /// <param name="predicate">The predicate to rewrite, such as the lambda passed to a where clause.</param>
+    /// <returns>A predicate with the same body shape, parameterized by <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>
+    /// The rewriter for a type pair is cached. Property names are matched without regard to case.
+    /// A nested type is substituted when <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/> has a map for that type.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="predicate"/> is <see langword="null"/>.</exception>
     public static Expression<Func<TDestination, bool>> MapPredicate<TSource, TDestination>(
         Expression<Func<TSource, bool>> predicate)
     {
@@ -128,13 +146,16 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps a projection expression from TSource to TDestination.
+    /// Rewrites a projection so that it reads <typeparamref name="TDestination"/> instead of <typeparamref name="TSource"/>.
     /// </summary>
-    /// <typeparam name="TSource">The source type</typeparam>
-    /// <typeparam name="TDestination">The destination type</typeparam>
-    /// <typeparam name="TResult">The result type</typeparam>
-    /// <param name="projectionExpression">The projection expression to map</param>
-    /// <returns>A mapped projection expression</returns>
+    /// <typeparam name="TSource">The type the original projection is bound to.</typeparam>
+    /// <typeparam name="TDestination">The type the rewritten projection is bound to.</typeparam>
+    /// <typeparam name="TResult">The type produced by the projection.</typeparam>
+    /// <param name="projectionExpression">The projection to rewrite.</param>
+    /// <returns>The projection with <typeparamref name="TSource"/> replaced by <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>Replacement is structural. It does not call the function stored by <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/>. Member lookup is case-sensitive.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="projectionExpression"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A member or constructor on <typeparamref name="TSource"/> has no match on <typeparamref name="TDestination"/>.</exception>
     public static Expression<Func<TDestination, TResult>> MapProjection<TSource, TDestination, TResult>(
         Expression<Func<TSource, TResult>> projectionExpression)
     {
@@ -145,12 +166,19 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps a queryable of TSource to TDestination.
+    /// Projects each element of <paramref name="query"/> into a new <typeparamref name="TDestination"/> by copying same-named properties.
     /// </summary>
-    /// <typeparam name="TSource"></typeparam>
-    /// <typeparam name="TDestination"></typeparam>
-    /// <param name="query"></param>
-    /// <returns></returns>
+    /// <typeparam name="TSource">The element type of <paramref name="query"/>.</typeparam>
+    /// <typeparam name="TDestination">The element type of the projected query.</typeparam>
+    /// <param name="query">The query to project.</param>
+    /// <returns>A query that constructs a <typeparamref name="TDestination"/> for each source element.</returns>
+    /// <remarks>
+    /// Writable destination properties are bound when <typeparamref name="TSource"/> has a property of the same name. The match is case-sensitive.
+    /// Nested reference types other than <see cref="string"/>, and generic collections of such types, are projected the same way.
+    /// A value is converted when the property types differ. This projection does not call the function stored by <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/>.
+    /// <typeparamref name="TDestination"/> and each nested destination type need a parameterless constructor.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">A destination property cannot be bound from the matching source property.</exception>
     public static IQueryable<TDestination> MapQuery<TSource, TDestination>(this IQueryable<TSource> query)
     {
         // Create the parameter expression for the source type
@@ -167,12 +195,15 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Creates a mapping expression that transforms an update operation from the source type to the destination type.
+    /// Rewrites an update expression so that it constructs and reads <typeparamref name="TDestination"/> instead of <typeparamref name="TSource"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source object used in the update operation.</typeparam>
-    /// <typeparam name="TDestination">The type of the destination object to which the update operation is mapped.</typeparam>
-    /// <param name="updateFactory">An expression representing the update operation for the source type.</param>
-    /// <returns>An expression representing the mapped update operation for the destination type.</returns>
+    /// <typeparam name="TSource">The type used by <paramref name="updateFactory"/>.</typeparam>
+    /// <typeparam name="TDestination">The type used by the rewritten expression.</typeparam>
+    /// <param name="updateFactory">The update expression to rewrite.</param>
+    /// <returns>The update expression with <typeparamref name="TSource"/> replaced by <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>Replacement is structural. It does not call the function stored by <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/>. Member lookup is case-sensitive.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="updateFactory"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A member or constructor on <typeparamref name="TSource"/> has no match on <typeparamref name="TDestination"/>.</exception>
     public static Expression<Func<TDestination, TDestination>> MapUpdate<TSource, TDestination>(
         Expression<Func<TSource, TSource>> updateFactory)
     {
@@ -183,12 +214,18 @@ public static class ExtensoMapper
     }
 
     /// <summary>
-    /// Maps SetPropertyCalls from TSource to TDestination for use with ExecuteUpdate operations.
+    /// Rewrites an <see cref="UpdateSettersBuilder{TSource}"/> expression so that it sets properties on <typeparamref name="TDestination"/>.
     /// </summary>
-    /// <typeparam name="TSource">The source type</typeparam>
-    /// <typeparam name="TDestination">The destination type</typeparam>
-    /// <param name="setPropertyCalls">The SetPropertyCalls expression for TSource</param>
-    /// <returns>A SetPropertyCalls expression for TDestination</returns>
+    /// <typeparam name="TSource">The entity type the original setters update.</typeparam>
+    /// <typeparam name="TDestination">The entity type the rewritten setters update.</typeparam>
+    /// <param name="setPropertyCalls">The setter expression passed to an Entity Framework update, written against <typeparamref name="TSource"/>.</param>
+    /// <returns>The setter expression with <typeparamref name="TSource"/> replaced by <typeparamref name="TDestination"/>.</returns>
+    /// <remarks>
+    /// Both <typeparamref name="TSource"/> and <see cref="UpdateSettersBuilder{TSource}"/> are replaced.
+    /// Member lookup is case-sensitive. The function stored by <see cref="Register{TSource, TDestination}(Func{TSource, TDestination})"/> is not called.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="setPropertyCalls"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A member or constructor on <typeparamref name="TSource"/> has no match on <typeparamref name="TDestination"/>.</exception>
     public static Expression<Action<UpdateSettersBuilder<TDestination>>> MapSetPropertyCalls<TSource, TDestination>(
         Expression<Action<UpdateSettersBuilder<TSource>>> setPropertyCalls)
     {

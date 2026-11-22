@@ -7,15 +7,17 @@ using Microsoft.Extensions.Primitives;
 namespace Extenso.KendoGridBinder.ModelBinder.Mvc;
 
 /// <summary>
-/// Represents the kendo grid MVC model binder.
+/// Binds a <see cref="KendoGridMvcRequest"/> from the current HTTP query string or form.
 /// </summary>
 public class KendoGridMvcModelBinder : IModelBinder
 {
     /// <summary>
-    /// Binds the model.
+    /// Reads take, skip, page, pageSize, filter, sort, group, and aggregate values and stores a successful <see cref="KendoGridMvcRequest"/>.
     /// </summary>
-    /// <param name="bindingContext">The binding context.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <param name="bindingContext">The binding context for the current request.</param>
+    /// <returns>A completed task. The parsed request is <see cref="ModelBindingResult.Success(object)"/> on <paramref name="bindingContext"/>.</returns>
+    /// <remarks>A POST with a form content type is read from the form. Every other request is read from the query string.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="bindingContext"/> is <see langword="null"/>.</exception>
     public Task BindModelAsync(ModelBindingContext bindingContext)
     {
         if (bindingContext == null)

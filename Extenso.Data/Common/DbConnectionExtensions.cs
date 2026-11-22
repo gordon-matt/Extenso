@@ -8,19 +8,18 @@ using Microsoft.Data.SqlClient;
 namespace Extenso.Data.Common;
 
 /// <summary>
-/// Provides a set of static methods for System.Data.Common.DbConnection.
+/// Provides extension methods for executing commands, inserting rows, and validating a <see cref="DbConnection"/>.
 /// </summary>
 public static class DbConnectionExtensions
 {
     extension(DbConnection connection)
     {
         /// <summary>
-        /// Returns a new instance of the provider's class that implements the System.Data.Common.DbParameter class
-        /// and sets both the name and value from the given parameters.
+        /// Creates a <see cref="DbParameter"/> from this connection's provider factory and sets its name and value.
         /// </summary>
         /// <param name="parameterName">The name to set for the parameter.</param>
-        /// <param name="value">The value to set for the parameter.</param>
-        /// <returns>A new instance of System.Data.Common.DbParameter.</returns>
+        /// <param name="value">The value to set for the parameter. A <see langword="null"/> value is left as <see langword="null"/>.</param>
+        /// <returns>A new <see cref="DbParameter"/> that has not been added to a command.</returns>
         public DbParameter CreateParameter(string parameterName, object value)
         {
             var param = GetDbProviderFactory(connection).CreateParameter();
@@ -30,12 +29,14 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Executes the query and returns the first column of the first row in the result
-        /// set returned by the query. All other columns and rows are ignored.
-        /// This overload assumes the return type is an integer.
+        /// Executes <paramref name="queryText"/> and returns the first column of the first row as an <see cref="int"/>.
         /// </summary>
-        /// <param name="queryText">The T-SQL statement to execute.</param>
-        /// <returns>The first column of the first row in the result set.</returns>
+        /// <param name="queryText">The command text to execute. It is not specific to one database provider.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
+        /// <returns>The first column of the first row, converted to <see cref="int"/>. Other columns and rows are ignored.</returns>
+        /// <remarks>
+        /// Opens the connection when it is closed and leaves it open. The command timeout is 300 seconds.
+        /// </remarks>
         public int ExecuteScalar(string queryText, params DbParameter[] parameters)
         {
             bool alreadyOpen = connection.State != ConnectionState.Closed;
@@ -49,13 +50,16 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Executes the query and returns the first column of the first row in the result
-        /// set returned by the query. All other columns and rows are ignored.
-        /// A generic parameter specifies the return type.
+        /// Executes <paramref name="queryText"/> and returns the first column of the first row as <typeparamref name="T"/>.
         /// </summary>
-        /// <typeparam name="T">The expected return type.</typeparam>
-        /// <param name="queryText">The T-SQL statement to execute.</param>
-        /// <returns>The first column of the first row in the result set.</returns>
+        /// <typeparam name="T">The type of the scalar value. The database value is cast directly to <typeparamref name="T"/>.</typeparam>
+        /// <param name="queryText">The command text to execute. It is not specific to one database provider.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
+        /// <returns>The first column of the first row. Other columns and rows are ignored.</returns>
+        /// <remarks>
+        /// Opens the connection when it is closed and leaves it open. The command timeout is 300 seconds.
+        /// A database null does not become <see langword="null"/>; the cast of <see cref="DBNull"/> fails.
+        /// </remarks>
         public T ExecuteScalar<T>(string queryText, params DbParameter[] parameters)
         {
             bool alreadyOpen = connection.State != ConnectionState.Closed;
@@ -80,11 +84,12 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Executes a command against the given connection object, returning the number of rows affected.
+        /// Executes <paramref name="queryText"/> and returns the number of rows affected.
         /// </summary>
-        /// <param name="queryText">The T-SQL statement to execute.</param>
-        /// <param name="parameters"></param>
+        /// <param name="queryText">The command text to execute. It is not specific to one database provider.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
         /// <returns>The number of rows affected.</returns>
+        /// <remarks>Opens the connection when it is closed and leaves it open. The command timeout is 300 seconds.</remarks>
         public int ExecuteNonQuery(string queryText, params DbParameter[] parameters)
         {
             bool alreadyOpen = connection.State != ConnectionState.Closed;
@@ -109,26 +114,33 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Gets the associated provider factory for the given System.Data.Common.DbConnection.
+        /// Gets the provider factory associated with this connection.
         /// </summary>
-        /// <returns>An instance of the provider factory associated with the given connection.</returns>
+        /// <returns>
+        /// <see cref="SqlClientFactory.Instance"/> when this connection is a <see cref="SqlConnection"/>;
+        /// otherwise the factory registered for the connection's provider invariant name.
+        /// </returns>
         public DbProviderFactory GetDbProviderFactory() => connection is SqlConnection ? SqlClientFactory.Instance : DbProviderFactories.GetFactory(connection);// Only use reflection as last option//return (DbProviderFactory)connection.GetPrivatePropertyValue("DbProviderFactory");
 
         /// <summary>
-        ///
+        /// Executes <paramref name="storedProcedure"/> and fills a <see cref="DataSet"/> with every result set.
         /// </summary>
-        /// <param name="storedProcedure"></param>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
+        /// <param name="storedProcedure">The stored procedure name assigned to <see cref="DbCommand.CommandText"/>.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
+        /// <returns>The filled <see cref="DataSet"/>. Output parameter values are discarded; use the overload that returns them.</returns>
         public DataSet ExecuteStoredProcedure(string storedProcedure, IEnumerable<DbParameter> parameters) => connection.ExecuteStoredProcedure(storedProcedure, parameters, out _);
 
         /// <summary>
-        ///
+        /// Executes <paramref name="storedProcedure"/> and fills a <see cref="DataSet"/> with every result set.
         /// </summary>
-        /// <param name="storedProcedure"></param>
-        /// <param name="parameters"></param>
-        /// <param name="outputValues"></param>
-        /// <returns></returns>
+        /// <param name="storedProcedure">The stored procedure name assigned to <see cref="DbCommand.CommandText"/>.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
+        /// <param name="outputValues">
+        /// Receives the output parameters, keyed by <see cref="DbParameter.ParameterName"/>.
+        /// Only parameters whose <see cref="ParameterDirection"/> is <see cref="ParameterDirection.Output"/> are included.
+        /// </param>
+        /// <returns>The filled <see cref="DataSet"/>.</returns>
+        /// <remarks>The connection is not opened or closed by this method. <see cref="DbDataAdapter.Fill(DataSet)"/> opens it when required.</remarks>
         public DataSet ExecuteStoredProcedure(
             string storedProcedure, IEnumerable<DbParameter> parameters, out Dictionary<string, object> outputValues)
         {
@@ -160,11 +172,12 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        ///
+        /// Executes <paramref name="storedProcedure"/> and returns the number of rows affected.
         /// </summary>
-        /// <param name="storedProcedure"></param>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
+        /// <param name="storedProcedure">The stored procedure name assigned to <see cref="DbCommand.CommandText"/>.</param>
+        /// <param name="parameters">Parameters added to the command. A <see langword="null"/> value is replaced with <see cref="DBNull.Value"/>.</param>
+        /// <returns>The number of rows affected. Output parameter values are not returned.</returns>
+        /// <remarks>Opens the connection when it is closed, and closes it again only if this method opened it.</remarks>
         public int ExecuteNonQueryStoredProcedure(string storedProcedure, IEnumerable<DbParameter> parameters)
         {
             using var command = connection.CreateCommand();
@@ -191,17 +204,23 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Inserts [entity] into the specified database table. The object's property names are matched to column names
-        /// by using the specified mappings dictionary.
+        /// Inserts <paramref name="entity"/> into <paramref name="tableName"/> using one parameterized <c>INSERT</c>.
         /// </summary>
-        /// <typeparam name="T">The type of entity to persist to the database.</typeparam>
-        /// <param name="entity">The entity to persist to the database.</param>
-        /// <param name="tableName">The name of the table to insert the entity into.</param>
+        /// <typeparam name="T">The type of entity to insert. Public instance properties supply the column values.</typeparam>
+        /// <param name="entity">The entity to insert.</param>
+        /// <param name="tableName">The destination table name. It is quoted by the provider's <see cref="DbCommandBuilder"/>.</param>
+        /// <param name="schema">The destination schema. When <see langword="null"/> or empty, only <paramref name="tableName"/> is quoted.</param>
         /// <param name="mappings">
-        /// A System.Collection.Generic.IDictionary`2 used to map object properties to column names.
-        /// Key = Property Name, Value = Column Name.
+        /// Maps a property name to a column name. When <see langword="null"/> or empty, every public property is mapped to a column of the same name.
         /// </param>
         /// <returns>The number of rows affected.</returns>
+        /// <remarks>
+        /// <para>Opens the connection when it is closed, and closes it again only if this method opened it.</para>
+        /// <para>
+        /// <see cref="bool"/> values are sent as <c>1</c> or <c>0</c>. Apostrophes in <see cref="string"/> values are doubled before they are assigned to the parameter.
+        /// A <see langword="null"/> property value is assigned as <see langword="null"/> and is not converted to <see cref="DBNull.Value"/>.
+        /// </para>
+        /// </remarks>
         public int Insert<T>(T entity, string tableName, string schema = null, IDictionary<string, string> mappings = null)
         {
             if (mappings.IsNullOrEmpty())
@@ -250,17 +269,24 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Inserts [entities] into the specified database table. The objects' property names are matched to column names
-        /// by using the specified mappings dictionary.
+        /// Inserts each item in <paramref name="entities"/> into <paramref name="tableName"/> inside one transaction.
         /// </summary>
-        /// <typeparam name="T">The type of entity to persist to the database.</typeparam>
-        /// <param name="entities">The entities to persist to the database.</param>
-        /// <param name="tableName">The name of the table to insert the entity into.</param>
+        /// <typeparam name="T">The type of entity to insert. Public instance properties supply the column values.</typeparam>
+        /// <param name="entities">The entities to insert. The same command is executed once per entity.</param>
+        /// <param name="tableName">The destination table name. It is quoted by the provider's <see cref="DbCommandBuilder"/>.</param>
+        /// <param name="schema">The destination schema. When <see langword="null"/> or empty, only <paramref name="tableName"/> is quoted.</param>
         /// <param name="mappings">
-        /// A System.Collection.Generic.IDictionary`2 used to map object properties to column names.
-        /// Key = Property Name, Value = Column Name.
+        /// Maps a property name to a column name. When <see langword="null"/> or empty, every public property is mapped to a column of the same name.
         /// </param>
-        /// <returns>The number of rows affected.</returns>
+        /// <returns>The total number of rows affected.</returns>
+        /// <remarks>
+        /// <para>The transaction is committed after every entity is inserted. Any exception rolls the transaction back and is rethrown.</para>
+        /// <para>Opens the connection when it is closed, and closes it again only if this method opened it.</para>
+        /// <para>
+        /// <see cref="bool"/> values are sent as <c>1</c> or <c>0</c>. Apostrophes in <see cref="string"/> values are doubled.
+        /// A <see langword="null"/> property value is assigned as <see langword="null"/> and is not converted to <see cref="DBNull.Value"/>.
+        /// </para>
+        /// </remarks>
         public int InsertCollection<T>(IEnumerable<T> entities, string tableName, string schema = null, IDictionary<string, string> mappings = null)
         {
             if (mappings.IsNullOrEmpty())
@@ -333,16 +359,20 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Inserts rows from [table] into the specified database table. The table's column names are matched to database column names
-        /// by using the specified mappings dictionary.
+        /// Inserts each row of <paramref name="table"/> into <paramref name="tableName"/> inside one transaction.
         /// </summary>
-        /// <param name="table">The data to persist to the database.</param>
-        /// <param name="tableName">The name of the table to insert the entity into.</param>
+        /// <param name="table">The rows to insert. Column values are sent as they are stored; they are not reformatted.</param>
+        /// <param name="tableName">The destination table name. It is quoted by the provider's <see cref="DbCommandBuilder"/>.</param>
+        /// <param name="schema">The destination schema. When <see langword="null"/> or empty, only <paramref name="tableName"/> is quoted.</param>
         /// <param name="mappings">
-        /// A System.Collection.Generic.IDictionary`2 used to map object properties to column names.
-        /// Key = Property Name, Value = Column Name.
+        /// Maps a <see cref="DataColumn.ColumnName"/> in <paramref name="table"/> to a destination column name.
+        /// When <see langword="null"/> or empty, every column is mapped to a destination column of the same name.
         /// </param>
-        /// <returns>The number of rows affected.</returns>
+        /// <returns>The total number of rows affected.</returns>
+        /// <remarks>
+        /// The transaction is committed after every row is inserted. Any exception rolls the transaction back and is rethrown.
+        /// Opens the connection when it is closed, and closes it again only if this method opened it.
+        /// </remarks>
         public int InsertDataTable(DataTable table, string tableName, string schema = null, IDictionary<string, string> mappings = null)
         {
             if (mappings.IsNullOrEmpty())
@@ -415,16 +445,22 @@ public static class DbConnectionExtensions
         }
 
         /// <summary>
-        /// Tries to establish a connection.
+        /// Tries to open this connection, waiting through up to five connecting attempts.
         /// </summary>
-        /// <returns>True if successful. Otherwise, false</returns>
+        /// <returns><see langword="true"/> when the connection state is <see cref="ConnectionState.Open"/>; otherwise, <see langword="false"/>.</returns>
         public bool Validate() => connection.Validate(5);
 
         /// <summary>
-        /// Tries to establish a connection.
+        /// Tries to open this connection.
         /// </summary>
-        /// <param name="maxTries">The number of times to try connecting.</param>
-        /// <returns>True if successful. Otherwise, false</returns>
+        /// <param name="maxTries">
+        /// How many times to wait 100 milliseconds while the state is <see cref="ConnectionState.Connecting"/>.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when the state is <see cref="ConnectionState.Open"/> after waiting;
+        /// <see langword="false"/> when it is not, or when opening throws <see cref="InvalidOperationException"/> or <see cref="DbException"/>.
+        /// </returns>
+        /// <remarks>Closes the connection again only if this method opened it.</remarks>
         public bool Validate(byte maxTries)
         {
             try

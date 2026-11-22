@@ -3,21 +3,24 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the tabs.
+/// Represents a tab set whose opening and closing markup is written by the active <see cref="ITabsProvider"/>.
 /// </summary>
 [DebuggerDisplay("Id = {Id}")]
 public class Tabs : HtmlElement
 {
     /// <summary>
-    /// Gets or sets the identifier.
+    /// Gets the <c>id</c> attribute written on the tab set element.
     /// </summary>
     public string Id { get; private set; }
 
     /// <summary>
-    /// Initializes a new instance of the Tabs class.
+    /// Initializes the tab set, assigns <paramref name="id"/>, and copies <paramref name="htmlAttributes"/>.
     /// </summary>
-    /// <param name="id">The identifier.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
+    /// <param name="id">The element identifier, or <see langword="null"/> or empty to generate one in the form <c>tabs-{guid}</c>.</param>
+    /// <param name="htmlAttributes">An anonymous object of additional HTML attributes, or <see langword="null"/>.</param>
+    /// <remarks>
+    /// The assigned identifier replaces an <c>id</c> value supplied in <paramref name="htmlAttributes"/>.
+    /// </remarks>
     public Tabs(string id = null, object htmlAttributes = null)
         : base(htmlAttributes)
     {

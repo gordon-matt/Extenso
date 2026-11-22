@@ -3,30 +3,27 @@
 namespace Extenso.AspNetCore.Mvc;
 
 /// <summary>
-/// Useful extension methods for collections
+/// Provides extension methods that build <see cref="SelectList"/> and <see cref="MultiSelectList"/> instances from sequences.
 /// </summary>
 public static class EnumerableExtensions
 {
     extension(IEnumerable<string> source)
     {
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.SelectList from the given collection
+        /// Creates a <see cref="SelectList"/> that uses each string as both the option value and the display text.
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.SelectList</returns>
+        /// <returns>A <see cref="SelectList"/> built from this sequence.</returns>
         public SelectList ToSelectList() => source.ToSelectList(x => x, x => x);
     }
 
     extension<T>(IEnumerable<T> source)
     {
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.SelectList from the given collection
+        /// Creates a <see cref="SelectList"/> from this sequence.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <param name="source"></param>
-        /// <param name="valueFieldSelector"></param>
-        /// <param name="textFieldSelector"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.SelectList</returns>
+        /// <param name="valueFieldSelector">Selects the option value. The result is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="textFieldSelector">Selects the display text.</param>
+        /// <returns>A <see cref="SelectList"/> whose items come from this sequence.</returns>
         public SelectList ToSelectList(Func<T, object> valueFieldSelector, Func<T, string> textFieldSelector)
         {
             var values = from T item in source
@@ -39,14 +36,15 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.SelectList from the given collection
+        /// Creates a <see cref="SelectList"/> from this sequence and inserts an empty option when <paramref name="emptyText"/> is not <see langword="null"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <param name="source"></param>
-        /// <param name="valueFieldSelector"></param>
-        /// <param name="textFieldSelector"></param>
-        /// <param name="emptyText"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.SelectList</returns>
+        /// <param name="valueFieldSelector">Selects the option value. The result is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="textFieldSelector">Selects the display text.</param>
+        /// <param name="emptyText">
+        /// The display text of an option inserted at the start with an empty value.
+        /// An empty string is inserted. <see langword="null"/> inserts nothing.
+        /// </param>
+        /// <returns>A <see cref="SelectList"/> whose items come from this sequence.</returns>
         public SelectList ToSelectList(Func<T, object> valueFieldSelector, Func<T, string> textFieldSelector, string emptyText)
         {
             var values = (from T item in source
@@ -65,14 +63,12 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.SelectList from the given collection
+        /// Creates a <see cref="SelectList"/> from this sequence and marks <paramref name="selectedValue"/> as selected.
         /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <param name="valueFieldSelector"></param>
-        /// <param name="textFieldSelector"></param>
-        /// <param name="selectedValue"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.SelectList</returns>
+        /// <param name="valueFieldSelector">Selects the option value. The result is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="textFieldSelector">Selects the display text.</param>
+        /// <param name="selectedValue">The option value to select. It is compared with the converted option values.</param>
+        /// <returns>A <see cref="SelectList"/> whose items come from this sequence.</returns>
         public SelectList ToSelectList(Func<T, object> valueFieldSelector, Func<T, string> textFieldSelector, object selectedValue)
         {
             var values = from T item in source
@@ -85,15 +81,16 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.SelectList from the given collection
+        /// Creates a <see cref="SelectList"/> from this sequence, marks <paramref name="selectedValue"/> as selected, and inserts an empty option when <paramref name="emptyText"/> is not <see langword="null"/>.
         /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <param name="valueFieldSelector"></param>
-        /// <param name="textFieldSelector"></param>
-        /// <param name="selectedValue"></param>
-        /// <param name="emptyText"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.SelectList</returns>
+        /// <param name="valueFieldSelector">Selects the option value. The result is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="textFieldSelector">Selects the display text.</param>
+        /// <param name="selectedValue">The option value to select. It is compared with the converted option values.</param>
+        /// <param name="emptyText">
+        /// The display text of an option inserted at the start with an empty value.
+        /// An empty string is inserted. <see langword="null"/> inserts nothing.
+        /// </param>
+        /// <returns>A <see cref="SelectList"/> whose items come from this sequence.</returns>
         public SelectList ToSelectList(Func<T, object> valueFieldSelector, Func<T, string> textFieldSelector, object selectedValue, string emptyText)
         {
             var values = (from T item in source
@@ -111,16 +108,17 @@ public static class EnumerableExtensions
         }
 
         /// <summary>
-        /// Creates a Microsoft.AspNetCore.Mvc.Rendering.MultiSelectList from the given collection
+        /// Creates a <see cref="MultiSelectList"/> from this sequence and marks <paramref name="selectedValues"/> as selected.
         /// </summary>
-        /// <typeparam name="T">The type of the elements of source.</typeparam>
-        /// <typeparam name="TValue"></typeparam>
-        /// <param name="source"></param>
-        /// <param name="valueFieldSelector"></param>
-        /// <param name="textFieldSelector"></param>
-        /// <param name="selectedValues"></param>
-        /// <param name="emptyText"></param>
-        /// <returns>An instance of Microsoft.AspNetCore.Mvc.Rendering.MultiSelectList</returns>
+        /// <typeparam name="TValue">The type of the selected values.</typeparam>
+        /// <param name="valueFieldSelector">Selects the option value. The result is converted with <see cref="Convert.ToString(object)"/>.</param>
+        /// <param name="textFieldSelector">Selects the display text.</param>
+        /// <param name="selectedValues">The option values to select.</param>
+        /// <param name="emptyText">
+        /// The display text of an option inserted at the start with an empty value.
+        /// An empty string is inserted. <see langword="null"/> inserts nothing.
+        /// </param>
+        /// <returns>A <see cref="MultiSelectList"/> whose items come from this sequence.</returns>
         public MultiSelectList ToMultiSelectList<TValue>(
             Func<T, object> valueFieldSelector,
             Func<T, string> textFieldSelector,

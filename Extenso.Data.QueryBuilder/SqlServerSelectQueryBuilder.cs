@@ -9,11 +9,26 @@ using Extenso.Collections;
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Represents the SQL server select query builder.
+/// Builds a SQL Server <c>SELECT</c> statement and quotes identifiers with square brackets.
 /// </summary>
 public class SqlServerSelectQueryBuilder : BaseSelectQueryBuilder
 {
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the SQL Server <c>SELECT</c> statement represented by this builder.
+    /// </summary>
+    /// <returns>The <c>SELECT</c> text, with leading and trailing whitespace removed.</returns>
+    /// <remarks>
+    /// Clauses are written in this order: <c>SELECT</c>, optional <c>DISTINCT</c>, optional <c>TOP</c>, the select list, <c>FROM</c>, joins, <c>WHERE</c>, <c>GROUP BY</c>, <c>HAVING</c>, <c>ORDER BY</c>, and <c>OFFSET</c>/<c>FETCH</c>.
+    /// <c>TOP</c> is written when the row limit is positive and the offset is zero.
+    /// When both are positive, the statement ends with <c>OFFSET skip ROWS FETCH NEXT take ROWS ONLY</c>.
+    /// A negative offset writes neither <c>TOP</c> nor <c>OFFSET</c>/<c>FETCH</c>.
+    /// An offset is omitted unless the row limit is also positive.
+    /// An empty select list emits <c>Table.*</c> when one table is selected and <c>*</c> otherwise.
+    /// </remarks>
+    /// <exception cref="Exception">
+    /// Thrown when a <c>HAVING</c> clause is present and no <c>GROUP BY</c> column has been added,
+    /// or when a condition compares <see langword="null"/> or <see cref="DBNull.Value"/> with an operator other than <see cref="ComparisonOperator.EqualTo"/> or <see cref="ComparisonOperator.NotEqualTo"/>.
+    /// </exception>
     public override string BuildQuery()
     {
         var query = new StringBuilder();
@@ -164,6 +179,13 @@ public class SqlServerSelectQueryBuilder : BaseSelectQueryBuilder
         return query.ToString().Trim();
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Wraps an identifier in SQL Server square brackets.
+    /// </summary>
+    /// <param name="identifier">The table, column, or alias to quote.</param>
+    /// <returns><paramref name="identifier"/> wrapped in <c>[</c> and <c>]</c>.</returns>
+    /// <remarks>
+    /// Characters already in <paramref name="identifier"/>, including brackets, are copied unchanged.
+    /// </remarks>
     protected override string EncloseIdentifier(string identifier) => string.Concat('[', identifier, ']');
 }

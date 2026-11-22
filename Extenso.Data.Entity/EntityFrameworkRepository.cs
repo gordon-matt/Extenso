@@ -10,16 +10,21 @@ using Microsoft.Extensions.Options;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the entity framework repository.
+/// An <see cref="IRepository{TEntity}"/> that inserts, updates, and deletes entities with Entity Framework Core.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TEntity">The entity type. It must implement <see cref="IEntity"/>.</typeparam>
+/// <remarks>
+/// Each operation creates a <see cref="DbContext"/> from <see cref="IDbContextFactory"/> and disposes it after the save or bulk command.
+/// Deleting or updating an entity instance attaches that instance when it is detached.
+/// Deleting by predicate, <see cref="DeleteAll"/>, and updating with property setters change rows in the database without loading entities.
+/// </remarks>
 public class EntityFrameworkRepository<TEntity> : ReadOnlyEntityFrameworkRepository<TEntity>, IRepository<TEntity>, IEntityFrameworkRepository
     where TEntity : class, IEntity
 {
     /// <summary>
-    /// Initializes a new instance of the EntityFrameworkRepository class.
+    /// Initializes a new instance of the <see cref="EntityFrameworkRepository{TEntity}"/> class.
     /// </summary>
-    /// <param name="contextFactory">The context factory.</param>
+    /// <param name="contextFactory">The factory that creates a <see cref="DbContext"/> for each operation.</param>
     public EntityFrameworkRepository(IDbContextFactory contextFactory)
         : base(contextFactory)
     {

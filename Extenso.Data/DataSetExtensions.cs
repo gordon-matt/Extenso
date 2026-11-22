@@ -3,19 +3,21 @@
 namespace Extenso.Data;
 
 /// <summary>
-/// Provides extension methods for data sets.
+/// Provides extension methods for exporting every table in a <see cref="DataSet"/> as delimited text.
 /// </summary>
 public static class DataSetExtensions
 {
     extension(DataSet dataSet)
     {
         /// <summary>
-        /// Converts the value to the delimited.
+        /// Writes each table as delimited text.
         /// </summary>
-        /// <param name="delimiter">The delimiter.</param>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
-        /// <returns>The delimited.</returns>
+        /// <param name="delimiter">The field separator passed to <see cref="DataTableExtensions"/>.</param>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row for each table.</param>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes.</param>
+        /// <returns>
+        /// A dictionary keyed by table index. Each value is that table's delimited text.
+        /// </returns>
         public IDictionary<int, string> ToDelimited(string delimiter = ",", bool outputColumnNames = true, bool alwaysEnquote = true)
         {
             var results = new Dictionary<int, string>();
@@ -34,12 +36,15 @@ public static class DataSetExtensions
         }
 
         /// <summary>
-        /// Converts the value to the delimited.
+        /// Writes each table to its own <c>.csv</c> file in <paramref name="directoryPath"/>.
         /// </summary>
-        /// <param name="directoryPath">The directory path.</param>
-        /// <param name="delimiter">The delimiter.</param>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
+        /// <param name="directoryPath">The directory that receives the files. It is not created by this method.</param>
+        /// <param name="delimiter">The field separator. The file extension is <c>.csv</c> even when this is not a comma.</param>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row for each table.</param>
+        /// <param name="alwaysEnquote"><see langword="true"/> to wrap every field in double quotes.</param>
+        /// <remarks>
+        /// A table is written to <c>{TableName}.csv</c>. Tables with no name are written to <c>Table_0.csv</c>, <c>Table_1.csv</c>, and so on.
+        /// </remarks>
         public void ToDelimited(string directoryPath, string delimiter = ",", bool outputColumnNames = true, bool alwaysEnquote = true)
         {
             string tableName;

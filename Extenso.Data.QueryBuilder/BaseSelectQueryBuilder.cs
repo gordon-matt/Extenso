@@ -8,59 +8,74 @@ using Extenso.Reflection;
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Represents the base select query builder.
+/// Provides the shared state and SQL formatting for a <c>SELECT</c> query builder.
 /// </summary>
+/// <remarks>
+/// Derived classes supply identifier quoting and the final statement text. Table and column names stored by the methods on this class are already quoted.
+/// </remarks>
 public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
 {
     #region Non-Public Members
 
     /// <summary>
-    /// The group by columns.
+    /// Stores the quoted <c>GROUP BY</c> expressions in the order they were added.
     /// </summary>
     protected readonly ICollection<string> groupByColumns = [];
     /// <summary>
-    /// The selected columns.
+    /// Stores select-list items keyed by the SQL expression. The value is the column alias, or <see langword="null"/> when the expression has no <c>AS</c> clause.
     /// </summary>
+    /// <remarks>
+    /// An empty dictionary selects every column.
+    /// </remarks>
     protected readonly IDictionary<string, string> selectedColumns = new Dictionary<string, string>();
     /// <summary>
-    /// The having statement.
+    /// Stores the <c>HAVING</c> conditions.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="WhereStatement.Literal"/> is not empty, that text is emitted and the conditions in the list are ignored.
+    /// </remarks>
     protected WhereStatement havingStatement = [];
     /// <summary>
-    /// The is distinct.
+    /// Stores whether the statement includes <c>DISTINCT</c>.
     /// </summary>
     protected bool isDistinct;
     /// <summary>
-    /// The joins.
+    /// Stores the <c>JOIN</c> clauses in the order they were added.
     /// </summary>
     protected ICollection<JoinClause> joins = [];
     /// <summary>
-    /// The order by statement.
+    /// Stores column <c>ORDER BY</c> clauses in the order they were added.
     /// </summary>
     protected ICollection<OrderByClause> orderByStatement = [];
     /// <summary>
-    /// The order by literal.
+    /// Stores raw SQL for the <c>ORDER BY</c> clause, or <see langword="null"/> when no literal has been set.
     /// </summary>
     protected string orderByLiteral;
     /// <summary>
-    /// The selected tables.
+    /// Stores the quoted table names for the <c>FROM</c> clause, in the order they were added.
     /// </summary>
     protected ICollection<string> selectedTables = [];
     /// <summary>
-    /// The where statement.
+    /// Stores the <c>WHERE</c> conditions.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="WhereStatement.Literal"/> is not empty, that text is emitted and the conditions in the list are ignored.
+    /// </remarks>
     protected WhereStatement whereStatement = [];
     /// <summary>
-    /// The table aliases.
+    /// Stores table aliases keyed by table name.
     /// </summary>
+    /// <remarks>
+    /// The query builders in this library do not read or write this dictionary while building SQL.
+    /// </remarks>
     protected IDictionary<string, string> tableAliases = new Dictionary<string, string>();
 
     /// <summary>
-    /// The skip count.
+    /// Stores the number of rows to skip. Derived builders emit an offset only when this value and <see cref="takeCount"/> are both positive.
     /// </summary>
     protected int skipCount;
     /// <summary>
-    /// The take count.
+    /// Stores the maximum number of rows to return. Zero or less omits the row limit when the statement is built.
     /// </summary>
     protected int takeCount;
 
@@ -68,23 +83,14 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
 
     #region Public Methods
 
-    /// <summary>
-    /// Selects the all.
-    /// </summary>
-    /// <returns>The all.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder SelectAll()
     {
         selectedColumns.Clear();
         return this;
     }
 
-    /// <summary>
-    /// Selects as.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="alias">The alias.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder SelectAs(string tableName, string column, string alias)
     {
         //selectedColumns.Clear();
@@ -93,12 +99,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Selects the value.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="columns">The columns.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Select(string tableName, params ReadOnlySpan<string> columns)
     {
         selectedColumns.Clear();
@@ -110,11 +111,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Selects the value.
-    /// </summary>
-    /// <param name="columns">The columns.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Select(IEnumerable<TableColumnPair> columns)
     {
         selectedColumns.Clear();
@@ -125,21 +122,14 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Selects the value.
-    /// </summary>
-    /// <param name="literal">The literal.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Select(SqlLiteral literal)
     {
         selectedColumns.Add(literal.Value, null);
         return this;
     }
 
-    /// <summary>
-    /// Selects the count all.
-    /// </summary>
-    /// <returns>The count all.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder SelectCountAll()
     {
         selectedColumns.Clear();
@@ -147,22 +137,14 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Gets the distinct.
-    /// </summary>
-    /// <param name="isDistinct">The is distinct.</param>
-    /// <returns>The distinct.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Distinct(bool isDistinct = true)
     {
         this.isDistinct = isDistinct;
         return this;
     }
 
-    /// <summary>
-    /// Creates a value from the value.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder From(string tableName)
     {
         selectedTables.Clear();
@@ -170,11 +152,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Creates a value from the value.
-    /// </summary>
-    /// <param name="tableNames">The table names.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder From(params ReadOnlySpan<string> tableNames)
     {
         selectedTables.Clear();
@@ -185,16 +163,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Joins the value.
-    /// </summary>
-    /// <param name="joinType">The join type.</param>
-    /// <param name="toTableName">The to table name.</param>
-    /// <param name="toColumnName">The to column name.</param>
-    /// <param name="comparisonOperator">The comparison operator.</param>
-    /// <param name="fromTableName">The from table name.</param>
-    /// <param name="fromColumnName">The from column name.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Join(
         JoinType joinType,
         string toTableName,
@@ -215,15 +184,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Wheres the value.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="comparisonOperator">The comparison operator.</param>
-    /// <param name="value">The value.</param>
-    /// <param name="logicOperator">The logic operator.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Where(string tableName, string column, ComparisonOperator comparisonOperator, object value, LogicOperator logicOperator = LogicOperator.And)
     {
         var whereClause = new WhereClause(
@@ -237,45 +198,28 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Wheres the value.
-    /// </summary>
-    /// <param name="whereClause">The where clause.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Where(WhereClause whereClause)
     {
         whereStatement.AddClause(whereClause);
         return this;
     }
 
-    /// <summary>
-    /// Wheres the value.
-    /// </summary>
-    /// <param name="whereStatement">The where statement.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Where(WhereStatement whereStatement)
     {
         this.whereStatement = whereStatement;
         return this;
     }
 
-    /// <summary>
-    /// Wheres the value.
-    /// </summary>
-    /// <param name="literal">The literal.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Where(string literal)
     {
         whereStatement = WhereStatement.CreateFromLiteral(literal);
         return this;
     }
 
-    /// <summary>
-    /// Orders by.
-    /// </summary>
-    /// <param name="column">The column.</param>
-    /// <param name="order">The order.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder OrderBy(string column, SortDirection order)
     {
         orderByStatement.Add(new OrderByClause(EncloseIdentifier(column), order));
@@ -283,35 +227,26 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     }
 
     /// <summary>
-    /// Orders by.
+    /// Appends a table-qualified column to the <c>ORDER BY</c> clause.
     /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="order">The order.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <param name="tableName">The table that contains <paramref name="column"/>. A name that contains <c>.</c> is quoted on each segment.</param>
+    /// <param name="column">The column to sort by. It is quoted.</param>
+    /// <param name="order"><see cref="SortDirection.Ascending"/> emits <c>ASC</c>. <see cref="SortDirection.Descending"/> emits <c>DESC</c>.</param>
+    /// <returns>This builder, so calls can be chained.</returns>
     public virtual ISelectQueryBuilder OrderBy(string tableName, string column, SortDirection order)
     {
         orderByStatement.Add(new OrderByClause(CreateFieldName(tableName, column), order));
         return this;
     }
 
-    /// <summary>
-    /// Orders by.
-    /// </summary>
-    /// <param name="literal">The literal.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder OrderBy(string literal)
     {
         orderByLiteral = literal;
         return this;
     }
 
-    /// <summary>
-    /// Gets the group by.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="columns">The columns.</param>
-    /// <returns>The group by.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder GroupBy(string tableName, params ReadOnlySpan<string> columns)
     {
         string enclosedTableName = EncloseTable(tableName);
@@ -322,11 +257,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Gets the group by.
-    /// </summary>
-    /// <param name="columns">The columns.</param>
-    /// <returns>The group by.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder GroupBy(IEnumerable<TableColumnPair> columns)
     {
         foreach (var column in columns)
@@ -336,15 +267,7 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Gets the having.
-    /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="comparisonOperator">The comparison operator.</param>
-    /// <param name="value">The value.</param>
-    /// <param name="logicOperator">The logic operator.</param>
-    /// <returns>The having.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Having(string tableName, string column, ComparisonOperator comparisonOperator, object value, LogicOperator logicOperator = LogicOperator.And)
     {
         var whereClause = new WhereClause(
@@ -358,55 +281,35 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
         return this;
     }
 
-    /// <summary>
-    /// Gets the having.
-    /// </summary>
-    /// <param name="whereClause">The where clause.</param>
-    /// <returns>The having.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Having(WhereClause whereClause)
     {
         havingStatement.AddClause(whereClause);
         return this;
     }
 
-    /// <summary>
-    /// Gets the having.
-    /// </summary>
-    /// <param name="havingStatement">The having statement.</param>
-    /// <returns>The having.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Having(WhereStatement havingStatement)
     {
         this.havingStatement = havingStatement;
         return this;
     }
 
-    /// <summary>
-    /// Gets the having.
-    /// </summary>
-    /// <param name="literal">The literal.</param>
-    /// <returns>The having.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Having(string literal)
     {
         havingStatement = WhereStatement.CreateFromLiteral(literal);
         return this;
     }
 
-    /// <summary>
-    /// Skips the value.
-    /// </summary>
-    /// <param name="count">The count.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Skip(int count)
     {
         skipCount = count;
         return this;
     }
 
-    /// <summary>
-    /// Takes the value.
-    /// </summary>
-    /// <param name="count">The count.</param>
-    /// <returns>The i select query builder.</returns>
+    /// <inheritdoc/>
     public virtual ISelectQueryBuilder Take(int count)
     {
         takeCount = count;
@@ -414,9 +317,14 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     }
 
     /// <summary>
-    /// Builds the query.
+    /// When overridden, returns the SQL <c>SELECT</c> statement represented by this builder.
     /// </summary>
-    /// <returns>The query.</returns>
+    /// <returns>The <c>SELECT</c> text produced by the derived provider, with leading and trailing whitespace removed.</returns>
+    /// <remarks>
+    /// An empty select list emits <c>Table.*</c> when one table is selected and <c>*</c> otherwise.
+    /// The derived class defines identifier quoting and the paging syntax for <see cref="Skip(int)"/> and <see cref="Take(int)"/>.
+    /// A <c>HAVING</c> clause requires at least one <c>GROUP BY</c> column. Otherwise the derived builder throws <see cref="Exception"/>.
+    /// </remarks>
     public abstract string BuildQuery();
 
     #endregion Public Methods
@@ -424,37 +332,41 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     #region Non-Public Methods
 
     /// <summary>
-    /// Gets the enclose identifier.
+    /// When overridden, wraps an identifier in the provider's quoting characters.
     /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <returns>The enclose identifier.</returns>
+    /// <param name="identifier">The table, column, or alias to quote. The value is not validated.</param>
+    /// <returns>The identifier wrapped for the provider.</returns>
     protected abstract string EncloseIdentifier(string identifier);
 
     /// <summary>
-    /// Gets the enclose table.
+    /// Quotes a table name, quoting each dot-separated segment separately.
     /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <returns>The enclose table.</returns>
+    /// <param name="tableName">The table name. When it contains <c>.</c>, each segment is passed to <see cref="EncloseIdentifier(string)"/>.</param>
+    /// <returns>The quoted table name.</returns>
     protected virtual string EncloseTable(string tableName) =>
         tableName.Contains('.')
             ? string.Join(".", tableName.Split('.').Select(EncloseIdentifier))
             : EncloseIdentifier(tableName);
 
     /// <summary>
-    /// Creates the field name.
+    /// Builds a quoted table.column reference.
     /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="column">The column.</param>
-    /// <returns>The field name.</returns>
+    /// <param name="tableName">The table name, quoted by <see cref="EncloseTable(string)"/>.</param>
+    /// <param name="column">The column name, quoted by <see cref="EncloseIdentifier(string)"/>.</param>
+    /// <returns>The quoted table and column, separated by a period.</returns>
     protected virtual string CreateFieldName(string tableName, string column) =>
         $"{EncloseTable(tableName)}.{EncloseIdentifier(column)}";
 
     /// <summary>
-    /// Creates the where statement.
+    /// Builds a <c>WHERE</c> or <c>HAVING</c> clause from <paramref name="statement"/>.
     /// </summary>
-    /// <param name="statement">The statement.</param>
-    /// <param name="isHaving">The is having.</param>
-    /// <returns>The where statement.</returns>
+    /// <param name="statement">The conditions to render. When <see cref="WhereStatement.Literal"/> is not empty, the condition list is ignored.</param>
+    /// <param name="isHaving"><see langword="true"/> to prefix the text with <c>HAVING</c>. <see langword="false"/> prefixes it with <c>WHERE</c>.</param>
+    /// <returns>The clause, including the keyword and a trailing space.</returns>
+    /// <remarks>
+    /// The first condition is written with no leading <c>AND</c> or <c>OR</c>.
+    /// Each later condition is preceded by <c>OR</c> when its <see cref="WhereClause.LogicOperator"/> is <see cref="LogicOperator.Or"/>, and by <c>AND</c> otherwise.
+    /// </remarks>
     protected virtual string CreateWhereStatement(WhereStatement statement, bool isHaving)
     {
         if (!string.IsNullOrEmpty(statement.Literal))
@@ -478,11 +390,17 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     }
 
     /// <summary>
-    /// Creates the where clause.
+    /// Appends one condition, including nested subclauses, to <paramref name="sb"/>.
     /// </summary>
-    /// <param name="clause">The clause.</param>
-    /// <param name="sb">The sb.</param>
-    /// <param name="isFirst">The is first.</param>
+    /// <param name="clause">The condition to append.</param>
+    /// <param name="sb">The buffer that receives the SQL.</param>
+    /// <param name="isFirst"><see langword="true"/> to omit the leading <c>AND</c> or <c>OR</c>.</param>
+    /// <remarks>
+    /// A container clause, or a clause that has subclauses, is wrapped in parentheses.
+    /// When a comparison also has subclauses, the comparison is combined with those subclauses by <c>AND</c>. The first subclause's <see cref="WhereClause.LogicOperator"/> is not used for that join.
+    /// Operators between the subclauses themselves come from each subclause.
+    /// A trailing space is written after the condition.
+    /// </remarks>
     protected virtual void CreateWhereClause(WhereClause clause, StringBuilder sb, bool isFirst)
     {
         if (!isFirst)
@@ -532,13 +450,24 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     }
 
     /// <summary>
-    /// Creates the comparison clause.
+    /// Builds the SQL comparison for one column and value.
     /// </summary>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="columnName">The column name.</param>
-    /// <param name="comparisonOperator">The comparison operator.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The comparison clause.</returns>
+    /// <param name="tableName">The table that contains <paramref name="columnName"/>.</param>
+    /// <param name="columnName">The column to compare. It is quoted together with <paramref name="tableName"/>.</param>
+    /// <param name="comparisonOperator">The comparison to apply. See <see cref="ComparisonOperator"/> for the SQL each value emits.</param>
+    /// <param name="value">The value to format. A <see cref="SqlLiteral"/> is inserted unchanged by <see cref="FormatSQLValue(object)"/>.</param>
+    /// <returns>
+    /// The comparison text. For a <see cref="DateTime"/> collection used with <see cref="ComparisonOperator.In"/>, the result is a parenthesized group of one day range per value.
+    /// </returns>
+    /// <remarks>
+    /// <see langword="null"/> or <see cref="DBNull.Value"/> with <see cref="ComparisonOperator.EqualTo"/> produces <c>IS NULL</c>.
+    /// The same values with <see cref="ComparisonOperator.NotEqualTo"/> produce <c>IS NOT NULL</c>.
+    /// <see cref="ComparisonOperator.NotLike"/> and <see cref="ComparisonOperator.NotContains"/> place <c>NOT</c> before the column.
+    /// <see cref="ComparisonOperator.HasFlag"/> emits <c>column &amp; value &lt;&gt; 0</c> and does not format <paramref name="value"/>.
+    /// </remarks>
+    /// <exception cref="Exception">
+    /// Thrown when <paramref name="value"/> is <see langword="null"/> or <see cref="DBNull.Value"/> and <paramref name="comparisonOperator"/> is not <see cref="ComparisonOperator.EqualTo"/> or <see cref="ComparisonOperator.NotEqualTo"/>.
+    /// </exception>
     protected virtual string CreateComparisonClause(string tableName, string columnName, ComparisonOperator comparisonOperator, object value)
     {
         string fieldName = CreateFieldName(tableName, columnName);
@@ -605,10 +534,22 @@ public abstract class BaseSelectQueryBuilder : ISelectQueryBuilder
     }
 
     /// <summary>
-    /// Formats the SQL value.
+    /// Converts a CLR value to the text inserted into a comparison.
     /// </summary>
-    /// <param name="someValue">The some value.</param>
-    /// <returns>The SQL value.</returns>
+    /// <param name="someValue">The value to format.</param>
+    /// <returns>
+    /// <c>NULL</c> when <paramref name="someValue"/> is <see langword="null"/>, <see cref="DBNull.Value"/>, or a collection whose element type cannot be determined.
+    /// A quoted <see cref="string"/>, <see cref="DateTime"/>, or <see cref="Guid"/>; <c>1</c> or <c>0</c> for <see cref="bool"/>; the raw text of a <see cref="SqlLiteral"/>; otherwise the value's default string form.
+    /// </returns>
+    /// <remarks>
+    /// A <see cref="string"/> is wrapped in single quotes and embedded single quotes are doubled.
+    /// A <see cref="DateTime"/> is formatted with <c>yyyy/MM/dd HH:mm:ss</c> and quoted. The <c>/</c> and <c>:</c> specifiers use the current culture's date and time separators.
+    /// A collection is rendered as a comma-separated list for an <c>IN</c> clause.
+    /// <see cref="string"/>, <see cref="DateTime"/>, and <see cref="Guid"/> collections are quoted as one list. Dates in a collection use <c>yyyy-MM-dd HH:mm:ss</c>, and the <c>:</c> specifier uses the current culture's time separator.
+    /// Embedded single quotes in collection items are not doubled.
+    /// A <see cref="SqlLiteral"/>, or a collection of them, is inserted unchanged.
+    /// A collection of any other element type, including <see cref="bool"/>, is joined with each element's default string form. A collection of <see cref="bool"/> therefore uses <c>True</c> and <c>False</c>, not <c>1</c> and <c>0</c>.
+    /// </remarks>
     protected virtual string FormatSQLValue(object someValue)
     {
         string formattedValue = string.Empty;

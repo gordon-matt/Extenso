@@ -3,14 +3,18 @@
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Defines the contract for the entity framework repository.
+/// Provides the <see cref="DbContext"/> used by an Entity Framework repository.
 /// </summary>
 public interface IEntityFrameworkRepository
 {
     /// <summary>
-    /// <para>Primarily used internally to get the DbContext for operations that require it.</para>
-    /// <para>Only use this in cases where you need direct access to the DbContext, such as for raw SQL queries or advanced operations.</para>
+    /// Creates a <see cref="DbContext"/> for an operation that needs direct database access.
     /// </summary>
-    /// <returns>An instance of the DbContext.</returns>
+    /// <param name="options">The command timeout and transaction to apply, or <see langword="null"/> to leave both unset.</param>
+    /// <returns>The context. The caller disposes it.</returns>
+    /// <remarks>
+    /// <see cref="ContextOptions.CommandTimeout"/> and <see cref="ContextOptions.Transaction"/> are applied when they are set.
+    /// <see cref="ContextOptions.CancellationToken"/> is not read here.
+    /// </remarks>
     DbContext GetContext(ContextOptions options);
 }

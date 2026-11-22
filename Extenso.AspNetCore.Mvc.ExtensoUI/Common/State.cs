@@ -1,36 +1,36 @@
 ﻿namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Specifies the state.
+/// Selects the visual emphasis a UI provider applies to a button, link, or panel.
 /// </summary>
 public enum State : byte
 {
     /// <summary>
-    /// The default value.
+    /// Selects the provider's neutral emphasis.
     /// </summary>
     Default,
     /// <summary>
-    /// The primary value.
+    /// Selects the provider's primary emphasis.
     /// </summary>
     Primary,
     /// <summary>
-    /// The info value.
+    /// Selects the provider's informational emphasis.
     /// </summary>
     Info,
     /// <summary>
-    /// The success value.
+    /// Selects the provider's success emphasis.
     /// </summary>
     Success,
     /// <summary>
-    /// The warning value.
+    /// Selects the provider's warning emphasis.
     /// </summary>
     Warning,
     /// <summary>
-    /// The danger value.
+    /// Selects the provider's danger emphasis.
     /// </summary>
     Danger,
     /// <summary>
-    /// The inverse value.
+    /// Selects the provider's inverse emphasis.
     /// </summary>
     Inverse
 }

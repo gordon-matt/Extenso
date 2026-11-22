@@ -4,7 +4,7 @@ using System.Text;
 namespace Extenso.IO;
 
 /// <summary>
-/// Provides a set of static methods for querying and manipulating a System.IO.Stream or objects that derived thereof.
+/// Provides a set of static methods for querying and manipulating a <see cref="Stream"/> or objects derived from it.
 /// </summary>
 public static class StreamExtensions
 {
@@ -34,87 +34,86 @@ public static class StreamExtensions
         }
 
         /// <summary>
-        /// Compresses the given stream using the Brotli algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the Brotli algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public MemoryStream BrotliCompress(CompressionLevel compressionLevel = CompressionLevel.Optimal) =>
             ProcessCompression(stream, dest => new BrotliStream(dest, compressionLevel, leaveOpen: true));
 
         /// <summary>
-        /// Compresses the given stream using the Brotli algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the Brotli algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public Task<MemoryStream> BrotliCompressAsync(CompressionLevel compressionLevel = CompressionLevel.Optimal, CancellationToken cancellationToken = default) =>
             ProcessCompressionAsync(stream, dest => new BrotliStream(dest, compressionLevel, leaveOpen: true), cancellationToken);
 
         /// <summary>
-        /// Decompresses the given stream using the Brotli algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the Brotli algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public MemoryStream BrotliDecompress() =>
             ProcessDecompression(stream, src => new BrotliStream(src, CompressionMode.Decompress, leaveOpen: true));
 
         /// <summary>
-        /// Decompresses the given stream using the Brotli algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the Brotli algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public Task<MemoryStream> BrotliDecompressAsync(CancellationToken cancellationToken = default) =>
             ProcessDecompressionAsync(stream, src => new BrotliStream(src, CompressionMode.Decompress, leaveOpen: true), cancellationToken);
 
         /// <summary>
-        /// Compresses the given stream using the Deflate algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the Deflate algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public MemoryStream DeflateCompress(CompressionLevel compressionLevel = CompressionLevel.Optimal) =>
             ProcessCompression(stream, dest => new DeflateStream(dest, compressionLevel, leaveOpen: true));
 
         /// <summary>
-        /// Compresses the given stream using the Deflate algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the Deflate algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public Task<MemoryStream> DeflateCompressAsync(CompressionLevel compressionLevel = CompressionLevel.Optimal, CancellationToken cancellationToken = default) =>
             ProcessCompressionAsync(stream, dest => new DeflateStream(dest, compressionLevel, leaveOpen: true), cancellationToken);
 
         /// <summary>
-        /// Decompresses the given stream using the Deflate algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the Deflate algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public MemoryStream DeflateDecompress() =>
             ProcessDecompression(stream, src => new DeflateStream(src, CompressionMode.Decompress, leaveOpen: true));
 
         /// <summary>
-        /// Decompresses the given stream using the Deflate algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the Deflate algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <param name="stream">The stream to decompress.</param>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public Task<MemoryStream> DeflateDecompressAsync(CancellationToken cancellationToken = default) =>
             ProcessDecompressionAsync(stream, src => new DeflateStream(src, CompressionMode.Decompress, leaveOpen: true), cancellationToken);
 
         /// <summary>
-        /// Compresses the given stream using the GZip algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the GZip algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public MemoryStream GZipCompress(CompressionLevel compressionLevel = CompressionLevel.Optimal) =>
             ProcessCompression(stream, dest => new GZipStream(dest, compressionLevel, leaveOpen: true));
 
         /// <summary>
-        /// Compresses the given stream using the GZip algorithm and returns a System.IO.MemoryStream of compressed data.
+        /// Compresses the given stream using the GZip algorithm and returns a <see cref="MemoryStream"/> of compressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of compressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of compressed data.</returns>
         public Task<MemoryStream> GZipCompressAsync(CompressionLevel compressionLevel = CompressionLevel.Optimal, CancellationToken cancellationToken = default) =>
             ProcessCompressionAsync(stream, dest => new GZipStream(dest, compressionLevel, leaveOpen: true));
 
         /// <summary>
-        /// Decompresses the given stream using the GZip algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the GZip algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public MemoryStream GZipDecompress() =>
             ProcessDecompression(stream, src => new GZipStream(src, CompressionMode.Decompress, leaveOpen: true));
 
         /// <summary>
-        /// Decompresses the given stream using the GZip algorithm and returns a System.IO.MemoryStream of decompressed data.
+        /// Decompresses the given stream using the GZip algorithm and returns a <see cref="MemoryStream"/> of decompressed data.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream of decompressed data.</returns>
+        /// <returns>A <see cref="MemoryStream"/> of decompressed data.</returns>
         public Task<MemoryStream> GZipDecompressAsync(CancellationToken cancellationToken = default) =>
             ProcessDecompressionAsync(stream, src => new GZipStream(src, CompressionMode.Decompress, leaveOpen: true));
 

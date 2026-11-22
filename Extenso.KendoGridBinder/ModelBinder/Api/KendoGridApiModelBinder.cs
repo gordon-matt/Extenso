@@ -6,15 +6,20 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Extenso.KendoGridBinder.ModelBinder.Api;
 
 /// <summary>
-/// Represents the kendo grid API model binder.
+/// Binds a <see cref="KendoGridApiRequest"/> by reading the HTTP request body.
 /// </summary>
 public class KendoGridApiModelBinder : IModelBinder
 {
     /// <summary>
-    /// Binds the model.
+    /// Reads the request body and assigns the parsed <see cref="KendoGridApiRequest"/> to <see cref="ModelBindingContext.Model"/>.
     /// </summary>
-    /// <param name="bindingContext">The binding context.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <param name="bindingContext">The binding context whose request body is read.</param>
+    /// <returns>A task that completes when the body has been read and <see cref="ModelBindingContext.Model"/> has been assigned.</returns>
+    /// <remarks>
+    /// The body is parsed as the JSON <see cref="Extenso.KendoGridBinder.Containers.Json.GridRequest"/> shape.
+    /// When that parse fails, the same text is parsed as a Kendo query string.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="bindingContext"/> is <see langword="null"/>.</exception>
     public async Task BindModelAsync(ModelBindingContext bindingContext)
     {
         if (bindingContext == null)

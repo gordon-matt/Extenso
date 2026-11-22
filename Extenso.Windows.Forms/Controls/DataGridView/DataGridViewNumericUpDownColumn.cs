@@ -5,13 +5,13 @@ using System.Diagnostics;
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Custom column type dedicated to the DataGridViewNumericUpDownCell cell type.
+/// Hosts <see cref="DataGridViewNumericUpDownCell"/> cells that edit a <see cref="decimal"/> with a <see cref="NumericUpDown"/>.
 /// </summary>
 [DebuggerDisplay("Name = {Name}, Index = {Index}")]
 public class DataGridViewNumericUpDownColumn : DataGridViewColumn
 {
     /// <summary>
-    /// Constructor for the DataGridViewNumericUpDownColumn class.
+    /// Initializes a new instance of the <see cref="DataGridViewNumericUpDownColumn"/> class whose template is a <see cref="DataGridViewNumericUpDownCell"/>.
     /// </summary>
     public DataGridViewNumericUpDownColumn()
         : base(new DataGridViewNumericUpDownCell())
@@ -19,8 +19,12 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Represents the implicit cell that gets cloned when adding rows to the grid.
+    /// Gets or sets the template used to create cells for the column.
     /// </summary>
+    /// <exception cref="InvalidCastException">
+    /// Thrown when the assigned value is not <see langword="null"/> and is not a <see cref="DataGridViewNumericUpDownCell"/> or a type derived from it.
+    /// The exception message names the type <c>DataGridViewNumericUpDownElements.DataGridViewNumericUpDownCell</c>.
+    /// </exception>
     [
         Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)
@@ -40,8 +44,14 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the DecimalPlaces property of the DataGridViewNumericUpDownCell cell type.
+    /// Gets or sets the number of decimal places displayed by every cell in the column.
     /// </summary>
+    /// <remarks>
+    /// The default is 0. The value must be from 0 through 99.
+    /// The setter updates the template and each existing cell, then invalidates the column once.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is less than 0 or greater than 99.</exception>
     [
         Category("Appearance"),
         DefaultValue(DataGridViewNumericUpDownCell.DATAGRIDVIEWNUMERICUPDOWNCELL_defaultDecimalPlaces),
@@ -82,8 +92,14 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the Increment property of the DataGridViewNumericUpDownCell cell type.
+    /// Gets or sets the amount added or subtracted when a cell's up or down button is clicked.
     /// </summary>
+    /// <remarks>
+    /// The default is 1. The value must be greater than or equal to 0.
+    /// The setter updates the template and each existing cell. It does not invalidate the column, because the increment is not painted.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is less than 0.</exception>
     [
         Category("Data"),
         Description("Indicates the amount to increment or decrement on each button click.")
@@ -115,8 +131,13 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the Maximum property of the DataGridViewNumericUpDownCell cell type.
+    /// Gets or sets the maximum value allowed in every cell of the column.
     /// </summary>
+    /// <remarks>
+    /// The default is 100. The setter updates the template and each existing cell, clamps a cell value that is above the new maximum, and invalidates the column.
+    /// When the new maximum is less than a cell's minimum, that minimum is lowered to the new maximum.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         Description("Indicates the maximum value for the numeric up-down cells."),
@@ -153,8 +174,13 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the Minimum property of the DataGridViewNumericUpDownCell cell type.
+    /// Gets or sets the minimum value allowed in every cell of the column.
     /// </summary>
+    /// <remarks>
+    /// The default is 0. The setter updates the template and each existing cell, clamps a cell value that is below the new minimum, and invalidates the column.
+    /// When the new minimum is greater than a cell's maximum, that maximum is raised to the new minimum.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         Description("Indicates the minimum value for the numeric up-down cells."),
@@ -191,8 +217,10 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the ThousandsSeparator property of the DataGridViewNumericUpDownCell cell type.
+    /// Gets or sets a value indicating whether every cell inserts the current culture's thousands separator.
     /// </summary>
+    /// <remarks>The default is <see langword="false"/>. The setter updates the template and each existing cell, then invalidates the column.</remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         DefaultValue(DataGridViewNumericUpDownCell.DATAGRIDVIEWNUMERICUPDOWNCELL_defaultThousandsSeparator),
@@ -229,16 +257,25 @@ public class DataGridViewNumericUpDownColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Small utility function that returns the template cell as a DataGridViewNumericUpDownCell
+    /// Gets the template cell as a <see cref="DataGridViewNumericUpDownCell"/>.
     /// </summary>
     private DataGridViewNumericUpDownCell NumericUpDownCellTemplate => (DataGridViewNumericUpDownCell)this.CellTemplate;
 
-    /// Indicates whether the Increment property should be persisted.
+    /// <summary>
+    /// Indicates whether the <see cref="Increment"/> property should be persisted.
+    /// </summary>
+    /// <returns><see langword="true"/> when <see cref="Increment"/> differs from 1; otherwise, <see langword="false"/>.</returns>
     private bool ShouldSerializeIncrement() => !this.Increment.Equals(DataGridViewNumericUpDownCell.DATAGRIDVIEWNUMERICUPDOWNCELL_defaultIncrement);
 
-    /// Indicates whether the Maximum property should be persisted.
+    /// <summary>
+    /// Indicates whether the <see cref="Maximum"/> property should be persisted.
+    /// </summary>
+    /// <returns><see langword="true"/> when <see cref="Maximum"/> differs from 100; otherwise, <see langword="false"/>.</returns>
     private bool ShouldSerializeMaximum() => !this.Maximum.Equals(DataGridViewNumericUpDownCell.DATAGRIDVIEWNUMERICUPDOWNCELL_defaultMaximum);
 
-    /// Indicates whether the Maximum property should be persisted.
+    /// <summary>
+    /// Indicates whether the <see cref="Minimum"/> property should be persisted.
+    /// </summary>
+    /// <returns><see langword="true"/> when <see cref="Minimum"/> differs from 0; otherwise, <see langword="false"/>.</returns>
     private bool ShouldSerializeMinimum() => !this.Minimum.Equals(DataGridViewNumericUpDownCell.DATAGRIDVIEWNUMERICUPDOWNCELL_defaultMinimum);
 }

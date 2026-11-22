@@ -4,45 +4,49 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder;
 
 /// <summary>
-/// Represents the kendo grid filter.
+/// A Kendo UI grid filter descriptor, including a nested filter list combined by <see cref="Logic"/>.
 /// </summary>
 [JsonObject(MemberSerialization.OptIn)]
 public class KendoGridFilter
 {
     /// <summary>
-    /// Gets or sets the logic.
+    /// Gets or sets the combinator for <see cref="Filters"/>, such as and or or.
     /// </summary>
     [JsonProperty(PropertyName = "logic")]
     public string Logic { get; set; }
 
     /// <summary>
-    /// Gets or sets the field.
+    /// Gets or sets the field name this filter compares.
     /// </summary>
     [JsonProperty(PropertyName = "field")]
     public string Field { get; set; }
 
     /// <summary>
-    /// Gets or sets the operator.
+    /// Gets or sets the Kendo filter operator, such as eq, neq, contains, startswith, endswith, gt, gte, lt, or lte.
     /// </summary>
     [JsonProperty(PropertyName = "operator")]
     public string Operator { get; set; }
 
     /// <summary>
-    /// Gets or sets the value.
+    /// Gets or sets the comparison value as text.
     /// </summary>
     [JsonProperty(PropertyName = "value")]
     public string Value { get; set; }
 
     /// <summary>
-    /// Gets or sets the filters.
+    /// Gets or sets the nested filters combined by <see cref="Logic"/>.
     /// </summary>
     [JsonProperty(PropertyName = "filters")]
     public List<KendoGridFilter> Filters { get; set; }
 
     /// <summary>
-    /// Converts the value to the filter object wrapper.
+    /// Converts this filter into the wrapper consumed by <see cref="KendoGrid{TEntity, TViewModel}"/>.
     /// </summary>
-    /// <returns>The filter object wrapper.</returns>
+    /// <returns>
+    /// A <see cref="FilterObjectWrapper"/> whose logic is <see cref="Logic"/>.
+    /// A nested filter with exactly two children becomes one pair of comparisons; every other filter contributes its own field, operator, and value.
+    /// </returns>
+    /// <remarks><see cref="Filters"/> is enumerated and must not be <see langword="null"/>. Ignore-case flags are not copied.</remarks>
     public FilterObjectWrapper ToFilterObjectWrapper()
     {
         var filters = new List<FilterObject>();

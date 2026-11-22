@@ -6,24 +6,30 @@
 namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Specifies the join type.
+/// Specifies the <c>JOIN</c> keyword written into a <c>SELECT</c> statement.
 /// </summary>
 public enum JoinType : byte
 {
     /// <summary>
-    /// The inner join value.
+    /// Emits <c>INNER JOIN</c>, which keeps rows that match in both tables.
     /// </summary>
     InnerJoin,
+
     /// <summary>
-    /// The outer join value.
+    /// Emits the text <c>OUTER JOIN</c>.
     /// </summary>
+    /// <remarks>
+    /// The keyword text is <c>OUTER JOIN</c>, with no <c>LEFT</c>, <c>RIGHT</c>, or <c>FULL</c> qualifier.
+    /// </remarks>
     OuterJoin,
+
     /// <summary>
-    /// The left join value.
+    /// Emits <c>LEFT JOIN</c>, which keeps every row from the left table.
     /// </summary>
     LeftJoin,
+
     /// <summary>
-    /// The right join value.
+    /// Emits <c>RIGHT JOIN</c>, which keeps every row from the right table.
     /// </summary>
     RightJoin
 }

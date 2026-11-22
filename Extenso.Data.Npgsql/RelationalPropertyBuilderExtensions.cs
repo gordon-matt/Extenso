@@ -3,17 +3,20 @@
 namespace Extenso.Data.Npgsql;
 
 /// <summary>
-/// Provides extension methods for relational property builders.
+/// Provides an extension method that stores an Npgsql column type on a <see cref="PropertyBuilder"/>.
 /// </summary>
 public static class RelationalPropertyBuilderExtensions
 {
     extension(PropertyBuilder propertyBuilder)
     {
         /// <summary>
-        /// Gets the for npgsql has column type.
+        /// Stores <paramref name="typeName"/> as the Npgsql column type for this property.
         /// </summary>
-        /// <param name="typeName">The type name.</param>
-        /// <returns>The for npgsql has column type.</returns>
+        /// <param name="typeName">The PostgreSQL type name to store.</param>
+        /// <returns>This property builder, so further configuration can be chained.</returns>
+        /// <remarks>
+        /// The name is written to the <c>Npgsql:ColumnType</c> annotation.
+        /// </remarks>
         public PropertyBuilder ForNpgsqlHasColumnType(string typeName) => propertyBuilder.HasAnnotation("Npgsql:ColumnType", typeName);
     }
 }

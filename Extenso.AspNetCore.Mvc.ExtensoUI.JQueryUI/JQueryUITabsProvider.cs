@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.JQueryUI;
 
 /// <summary>
-/// Represents the j query UI tabs provider.
+/// Writes jQuery UI tabs markup.
 /// </summary>
 public class JQueryUITabsProvider : ITabsProvider
 {
     private readonly BaseUIProvider uiProvider;
 
     /// <summary>
-    /// Initializes a new instance of the JQueryUITabsProvider class.
+    /// Initializes the provider with the UI provider that queues the tabs script.
     /// </summary>
-    /// <param name="uiProvider">The UI provider.</param>
+    /// <param name="uiProvider">The provider whose <see cref="BaseUIProvider.Scripts"/> collection receives the initialization script.</param>
     public JQueryUITabsProvider(BaseUIProvider uiProvider)
     {
         this.uiProvider = uiProvider;
@@ -23,10 +23,10 @@ public class JQueryUITabsProvider : ITabsProvider
     #region ITabsProvider Members
 
     /// <summary>
-    /// Begins the tabs.
+    /// Writes the opening <c>div</c> for a jQuery UI tab set and queues <c>tabs()</c> for <see cref="Tabs.Id"/>.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set whose attributes are written on the <c>div</c> and whose <c>id</c> selects the widget.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabs(Tabs tabs, TextWriter writer)
     {
         uiProvider.Scripts.Add($@"$('#{tabs.Id}').tabs();");
@@ -40,52 +40,53 @@ public class JQueryUITabsProvider : ITabsProvider
     }
 
     /// <summary>
-    /// Begins the tabs header.
+    /// Writes an opening <c>ul</c> tag for the tab headers.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabsHeader(TextWriter writer) => writer.Write("<ul>");
 
     /// <summary>
-    /// Writes the tab.
+    /// Writes one tab header as an <c>li</c> containing an <c>a</c>.
+    /// The anchor text is <paramref name="label"/> and its <c>href</c> is <c>#</c> plus <paramref name="tabId"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
-    /// <param name="label">The label.</param>
-    /// <param name="tabId">The tab identifier.</param>
-    /// <param name="isActive">The is active.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="label">The visible text of the tab.</param>
+    /// <param name="tabId">The identifier appended to <c>href</c>.</param>
+    /// <param name="isActive">The active flag. This implementation does not write it.</param>
     public void WriteTab(TextWriter writer, string label, string tabId, bool isActive) => writer.Write($@"<li><a href=""#{tabId}"">{label}</a></li>");
 
     /// <summary>
-    /// Performs the end tabs header operation.
+    /// Writes the closing <c>ul</c> tag for the header opened by <see cref="BeginTabsHeader"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabsHeader(TextWriter writer) => writer.Write("</ul>");
 
     /// <summary>
-    /// Begins the tab content.
+    /// Writes no markup.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup. The value is not read.</param>
     public void BeginTabContent(TextWriter writer)
     {
     }
 
     /// <summary>
-    /// Begins the tab panel.
+    /// Writes an opening <c>div</c> whose <c>id</c> is <see cref="TabPanel.Id"/>.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="panel">The panel that supplies the <c>id</c>. <see cref="TabPanel.IsActive"/> is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginTabPanel(TabPanel panel, TextWriter writer) => writer.Write($@"<div id=""{panel.Id}"">");
 
     /// <summary>
-    /// Performs the end tab panel operation.
+    /// Writes the closing <c>div</c> tag for the panel opened by <see cref="BeginTabPanel"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabPanel(TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end tabs operation.
+    /// Writes the closing <c>div</c> tag for the tab set opened by <see cref="BeginTabs"/>.
     /// </summary>
-    /// <param name="tabs">The tabs.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab set being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndTabs(Tabs tabs, TextWriter writer) => writer.Write("</div>");
 
     #endregion ITabsProvider Members

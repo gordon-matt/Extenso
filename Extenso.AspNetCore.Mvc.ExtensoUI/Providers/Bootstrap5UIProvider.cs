@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.Providers;
 
 /// <summary>
-/// Represents the bootstrap5ui provider.
+/// Renders Extenso UI components with Bootstrap 5 markup.
 /// </summary>
 public class Bootstrap5UIProvider : BaseUIProvider
 {
@@ -71,23 +71,44 @@ public class Bootstrap5UIProvider : BaseUIProvider
 
     #region Special
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the Bootstrap 5 accordion provider.
+    /// </summary>
     public override IAccordionProvider AccordionProvider => accordionProvider ??= new Bootstrap5AccordionProvider();
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="Bootstrap5ModalProvider"/> that writes modal markup.
+    /// </summary>
     public override IModalProvider ModalProvider => modalProvider ??= new Bootstrap5ModalProvider();
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="Bootstrap5PanelProvider"/> that writes panel markup.
+    /// </summary>
     public override IPanelProvider PanelProvider => panelProvider ??= new Bootstrap5PanelProvider();
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the <see cref="Bootstrap5TabsProvider"/> that writes tab markup.
+    /// </summary>
     public override ITabsProvider TabsProvider => tabsProvider ??= new Bootstrap5TabsProvider();
 
     #endregion Special
 
     #endregion IExtensoUIProvider Members
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the Bootstrap 5 button classes for <paramref name="state"/>.
+    /// </summary>
+    /// <param name="state">The visual state to map.</param>
+    /// <returns>
+    /// <c>btn btn-danger</c> for <see cref="State.Danger"/>,
+    /// <c>btn btn-secondary</c> for <see cref="State.Default"/>,
+    /// <c>btn btn-info</c> for <see cref="State.Info"/>,
+    /// <c>btn btn-dark</c> for <see cref="State.Inverse"/>,
+    /// <c>btn btn-primary</c> for <see cref="State.Primary"/>,
+    /// <c>btn btn-success</c> for <see cref="State.Success"/>,
+    /// <c>btn btn-warning</c> for <see cref="State.Warning"/>,
+    /// and <c>btn btn-secondary</c> for any other value.
+    /// </returns>
     protected override string GetButtonCssClass(State state) => state switch
     {
         State.Danger => "btn btn-danger",

@@ -27,11 +27,8 @@ internal class DataGridViewMaskedTextBoxCell : DataGridViewTextBoxCell
     // DataGridViewMaskedTextBoxCell
     //=------------------------------------------------------------------=
     /// <summary>
-    ///   Initializes a new instance of this class.  Fortunately, there's
-    ///   not much to do here except make sure that our base class is
-    ///   also initialized properly.
+    /// Initializes a new instance of the <see cref="DataGridViewMaskedTextBoxCell"/> class with an empty mask, an underscore prompt, unset include flags, and <see cref="string"/> validation.
     /// </summary>
-    ///
     public DataGridViewMaskedTextBoxCell() : base()
     {
         this.mask = "";
@@ -87,12 +84,16 @@ internal class DataGridViewMaskedTextBoxCell : DataGridViewTextBoxCell
         set => this.validatingType = value;
     }
 
-    ///   Whenever the user is to begin editing a cell of this type, the editing
-    ///   control must be created, which in this column type's
-    ///   case is a subclass of the DataGridViewMaskedTextBox control.
-    ///
-    ///   This routine sets up all the properties and values
-    ///   on this control before the editing begins.
+    /// <summary>
+    /// Applies the cell mask, prompt character, and validating type to the editing control, then assigns the cell text.
+    /// </summary>
+    /// <param name="rowIndex">The index of the row being edited.</param>
+    /// <param name="initialFormattedValue">The formatted value supplied by the grid. This implementation assigns <see cref="DataGridViewCell.Value"/> instead.</param>
+    /// <param name="dataGridViewCellStyle">The style passed to the base implementation.</param>
+    /// <remarks>
+    /// An empty cell mask falls back to the owning column's mask.
+    /// The include-literals and include-prompt values are not copied onto the editing control.
+    /// </remarks>
     public override void InitializeEditingControl(int rowIndex,
         object initialFormattedValue, DataGridViewCellStyle dataGridViewCellStyle)
     {

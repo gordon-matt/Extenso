@@ -143,7 +143,7 @@ public static partial class StringExtensions
         /// Gets a value indicating the number of times that the specified Unicode character appears in the given string.
         /// </summary>
         /// <param name="c">The Unicode character to search the string for.</param>
-        /// <returns>A System.Int32 indicating the number of times the specified Unicode character appears in the given string.</returns>
+        /// <returns>An <see cref="int"/> indicating the number of times the specified Unicode character appears in the given string.</returns>
         public int CharacterCount(char c) => source.ToCharArray().Where(x => x == c).Count();
 
         /// <summary>
@@ -238,7 +238,7 @@ public static partial class StringExtensions
         /// <summary>
         /// Gets a value indicating whether the given string contains any white-space characters.
         /// </summary>
-        /// <returns></returns>
+        /// <returns><see langword="true"/> when any character satisfies <see cref="char.IsWhiteSpace(char)"/>; otherwise, <see langword="false"/>.</returns>
         public bool ContainsWhiteSpace() => source.Any(char.IsWhiteSpace);
 
         /// <summary>
@@ -332,15 +332,15 @@ public static partial class StringExtensions
         }
 
         /// <summary>
-        /// Encloses the given System.String in double quotes.
+        /// Encloses the given <see cref="string"/> in double quotes.
         /// </summary>
-        /// <returns>A new System.String consisting of the original enquoted in double quotes.</returns>
+        /// <returns>A new <see cref="string"/> consisting of the original enquoted in double quotes.</returns>
         public string EnquoteDouble() => $"\"{source}\"";
 
         /// <summary>
-        /// Encloses the given System.String in single quotes.
+        /// Encloses the given <see cref="string"/> in single quotes.
         /// </summary>
-        /// <returns>A new System.String consisting of the original enquoted in single quotes.</returns>
+        /// <returns>A new <see cref="string"/> consisting of the original enquoted in single quotes.</returns>
         public string EnquoteSingle() => $"'{source}'";
 
         /// <summary>
@@ -424,25 +424,25 @@ public static partial class StringExtensions
         public string JavaScriptStringEncode() => HttpUtility.JavaScriptStringEncode(source);
 
         /// <summary>
-        /// Deserializes the JSON to the specified .NET type using Newtonsoft.Json.JsonSerializerSettings.
+        /// Deserializes the JSON to the specified .NET type using <see cref="JsonSerializerSettings"/>.
         /// </summary>
         /// <typeparam name="T">The type of the object to deserialize to.</typeparam>
         /// <param name="settings">
-        /// The Newtonsoft.Json.JsonSerializerSettings used to deserialize the object. If
+        /// The <see cref="JsonSerializerSettings"/> used to deserialize the object. If
         /// this is null, default serialization settings will be used.
         /// </param>
         /// <returns>The deserialized object from the JSON string.</returns>
         public T JsonDeserialize<T>([StringSyntax(StringSyntaxAttribute.Json)] JsonSerializerSettings settings = null) => JsonConvert.DeserializeObject<T>(source, settings);
 
         /// <summary>
-        /// Deserializes the JSON to the specified .NET type using Newtonsoft.Json.JsonSerializerSettings.
+        /// Deserializes the JSON to the specified .NET type using <see cref="JsonSerializerSettings"/>.
         /// </summary>
         /// <param name="type">The type of the object to deserialize to.</param>
         /// <param name="settings">
-        /// The Newtonsoft.Json.JsonSerializerSettings used to deserialize the object. If
+        /// The <see cref="JsonSerializerSettings"/> used to deserialize the object. If
         /// this is null, default serialization settings will be used.
         /// </param>
-        /// <returns></returns>
+        /// <returns>The deserialized object.</returns>
         public object JsonDeserialize([StringSyntax(StringSyntaxAttribute.Json)] Type type, JsonSerializerSettings settings = null) => JsonConvert.DeserializeObject(source, type, settings);
 
         /// <summary>
@@ -472,7 +472,7 @@ public static partial class StringExtensions
         /// Retrieves a substring from the given string. The substring starts at 0 and ends at the [n]th occurrence of [value].
         /// </summary>
         /// <param name="value">The Unicode character to seek the [n]th occurrence of.</param>
-        /// <param name="n">A System.Int32 indicating which occurence of [value] to seek.</param>
+        /// <param name="n">An <see cref="int"/> indicating which occurrence of [value] to seek.</param>
         /// <returns>A substring of [source] that starts at 0 and ends at the [n]th occurrence of [value].</returns>
         public string LeftOf(char value, int n)
         {
@@ -590,7 +590,7 @@ public static partial class StringExtensions
         /// Initializes a new string to the value indicated by [source] repeated a specified number of times.
         /// </summary>
         /// <param name="count">The number of times to repeat [source]</param>
-        /// <returns>A System.String consisting of [source] repeated [count] times.</returns>
+        /// <returns>A <see cref="string"/> consisting of [source] repeated [count] times.</returns>
         public string Repeat(byte count)
         {
             if (count == 0)
@@ -608,10 +608,10 @@ public static partial class StringExtensions
         }
 
         /// <summary>
-        /// Replaces all occurrences of the specified strings in [source] with specified strings from the given System.Collections.Generic.IDictionary`2.
+        /// Replaces all occurrences of the specified strings in [source] with specified strings from the given <see cref="IDictionary{TKey, TValue}"/> of strings.
         /// </summary>
         /// <param name="replacements">The given dictionary. Dictionary Keys found in [source] will be replaced by the corresponding Values.</param>
-        /// <returns>A System.String equal to [source] where all occurrences of Keys in [replacements] are replaced with the corresponding Values.</returns>
+        /// <returns>A <see cref="string"/> equal to [source] where all occurrences of Keys in [replacements] are replaced with the corresponding Values.</returns>
         /// <example>
         /// <code>
         /// string test = "Hello {FirstName} {LastName}!";
@@ -656,7 +656,7 @@ public static partial class StringExtensions
         /// Retrieves a substring from the given string. The substring starts at the [n]th occurrence of [value].
         /// </summary>
         /// <param name="value">The Unicode character to seek the [n]th occurrence of.</param>
-        /// <param name="n">A System.Int32 indicating which occurence of [value] to seek.</param>
+        /// <param name="n">An <see cref="int"/> indicating which occurrence of [value] to seek.</param>
         /// <returns>A substring of [source] that starts at the [n]th occurrence of [value].</returns>
         public string RightOf(char value, int n)
         {
@@ -795,7 +795,8 @@ public static partial class StringExtensions
         /// the file. If the target file already exists, it is overwritten.
         /// </summary>
         /// <param name="filePath">The file to write to.</param>
-        /// <returns>true if successful; otherwise false.</returns>
+        /// <returns><see langword="true"/> when the file is written. <see langword="false"/> when creating the directory or writing the file throws.</returns>
+        /// <remarks>The directory of <paramref name="filePath"/> is created when it does not exist.</remarks>
         public bool ToFile(string filePath)
         {
             try
@@ -831,12 +832,12 @@ public static partial class StringExtensions
             : [];
 
         /// <summary>
-        ///  Initializes a new non-resizable instance of the System.IO.MemoryStream class
+        ///  Initializes a new non-resizable instance of the <see cref="MemoryStream"/> class
         ///  based on the encoded sequence of bytes of the given string. A parameter
         ///  specifies the character encoding to use.
         /// </summary>
         /// <param name="encoding">The character encoding to use.</param>
-        /// <returns>A new non-resizable instance of System.IO.MemoryStream initialized with the encoded sequence of bytes from [source].</returns>
+        /// <returns>A new non-resizable instance of <see cref="MemoryStream"/> initialized with the encoded sequence of bytes from [source].</returns>
         public MemoryStream ToStream(Encoding encoding = null)
         {
             encoding ??= Encoding.UTF8;
@@ -857,7 +858,7 @@ public static partial class StringExtensions
         /// Converts the specified string to title case using the specified culture (except
         /// for words that are entirely in uppercase, which are considered to be acronyms).
         /// </summary>
-        /// <param name="cultureInfo">The System.Globalization.CultureInfo to use for converting to title case.</param>
+        /// <param name="cultureInfo">The <see cref="CultureInfo"/> to use for converting to title case.</param>
         /// <returns>The specified string converted to title case.</returns>
         [Obsolete("Use Humanizer instead. https://github.com/Humanizr/Humanizer")]
         public string ToTitleCase(CultureInfo cultureInfo) => cultureInfo.TextInfo.ToTitleCase(source);
@@ -865,14 +866,14 @@ public static partial class StringExtensions
         /// <summary>
         /// Gets a value indicating the number of words in the given string.
         /// </summary>
-        /// <returns>A System.Int32 specifying the number of words in the given string.</returns>
+        /// <returns>An <see cref="int"/> specifying the number of words in the given string.</returns>
         public int WordCount() => source.Split(' ').Length;
 
         /// <summary>
         /// Gets a value indicating the number of times that the specified word appears in the given string.
         /// </summary>
         /// <param name="word">The word to search the string for.</param>
-        /// <returns>A System.Int32 indicating the number of times the specified word appears in the given string.</returns>
+        /// <returns>An <see cref="int"/> indicating the number of times the specified word appears in the given string.</returns>
         public int WordCount(string word) => source.Split(' ').Where(x => x == word).Count();
     }
 

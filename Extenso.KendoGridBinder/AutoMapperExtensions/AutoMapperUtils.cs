@@ -5,28 +5,35 @@ using Extenso.KendoGridBinder.Extensions;
 namespace Extenso.KendoGridBinder.AutoMapperExtensions;
 
 /// <summary>
-/// Represents the auto mapper utils.
+/// Reads AutoMapper type maps and turns custom member maps into the field paths used by a Kendo grid.
 /// </summary>
 public class AutoMapperUtils
 {
     private readonly MapperConfiguration _mapperConfiguration;
 
     /// <summary>
-    /// Initializes a new instance of the AutoMapperUtils class.
+    /// Initializes the helper with the configuration whose type maps supply entity paths.
     /// </summary>
-    /// <param name="mapperConfiguration">The mapper configuration.</param>
+    /// <param name="mapperConfiguration">The AutoMapper configuration to read. The grid uses it to find the map from entity to view model.</param>
     public AutoMapperUtils(MapperConfiguration mapperConfiguration)
     {
         _mapperConfiguration = mapperConfiguration;
     }
 
     /// <summary>
-    /// Gets the model mappings.
+    /// Builds a dictionary from view-model member name to the entity path the grid should filter, sort, or group by.
     /// </summary>
-    /// <typeparam name="TEntity">The type of the entity.</typeparam>
-    /// <typeparam name="TViewModel">The type of the view model.</typeparam>
-    /// <param name="mappings">The mappings.</param>
-    /// <returns>The model mappings.</returns>
+    /// <typeparam name="TEntity">The entity type mapped from.</typeparam>
+    /// <typeparam name="TViewModel">The view-model type mapped to.</typeparam>
+    /// <param name="mappings">
+    /// Existing entries to keep. Entries already present are not replaced.
+    /// When <see langword="null"/>, a new dictionary is created once a type map is found.
+    /// </param>
+    /// <returns>
+    /// <see langword="null"/> when <typeparamref name="TEntity"/> and <typeparamref name="TViewModel"/> are the same type, or when the configuration has no map between them.
+    /// Otherwise the dictionary, including custom map expressions and resolvers that implement <see cref="IKendoGridExValueResolver{TEntity}"/>.
+    /// The key is the view-model member name. <see cref="MapExpression{TEntity}.Path"/> is the entity path.
+    /// </returns>
     public Dictionary<string, MapExpression<TEntity>> GetModelMappings<TEntity, TViewModel>(Dictionary<string, MapExpression<TEntity>> mappings = null)
     {
         if (SameTypes<TEntity, TViewModel>())
@@ -96,10 +103,10 @@ public class AutoMapperUtils
     }
 
     /// <summary>
-    /// Gets the same types.
+    /// Determines whether the entity and view-model types are the same type.
     /// </summary>
-    /// <typeparam name="TEntity">The type of the entity.</typeparam>
-    /// <typeparam name="TViewModel">The type of the view model.</typeparam>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <typeparam name="TEntity">The entity type.</typeparam>
+    /// <typeparam name="TViewModel">The view-model type.</typeparam>
+    /// <returns><see langword="true"/> when <typeparamref name="TEntity"/> and <typeparamref name="TViewModel"/> are the same type; otherwise, <see langword="false"/>.</returns>
     public static bool SameTypes<TEntity, TViewModel>() => typeof(TEntity) == typeof(TViewModel);
 }

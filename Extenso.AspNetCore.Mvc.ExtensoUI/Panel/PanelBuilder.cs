@@ -3,9 +3,9 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the panel builder.
+/// Writes a <see cref="Panel"/> and the sections opened inside its <see langword="using"/> block.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TModel">The type of the view model.</typeparam>
 public class PanelBuilder<TModel> : BuilderBase<TModel, Panel>
 {
     internal PanelBuilder(IHtmlHelper<TModel> htmlHelper, Panel panel)
@@ -15,22 +15,22 @@ public class PanelBuilder<TModel> : BuilderBase<TModel, Panel>
 
     // TODO: Support html attributes
     /// <summary>
-    /// Begins the header.
+    /// Opens the panel heading and returns the scope that closes it.
     /// </summary>
-    /// <param name="title">The title.</param>
-    /// <returns>The header.</returns>
+    /// <param name="title">The heading text.</param>
+    /// <returns>The section scope to dispose when the heading content is complete.</returns>
     public PanelSection BeginHeader(string title) => new(Element.Provider, PanelSectionType.Heading, TextWriter, title);
 
     /// <summary>
-    /// Begins the body.
+    /// Opens the panel body and returns the scope that closes it.
     /// </summary>
-    /// <returns>The body.</returns>
+    /// <returns>The section scope to dispose when the body content is complete.</returns>
     public PanelSection BeginBody() => new(Element.Provider, PanelSectionType.Body, TextWriter);
 
     /// <summary>
-    /// Begins the footer.
+    /// Opens the panel footer and returns the scope that closes it.
     /// </summary>
-    /// <returns>The footer.</returns>
+    /// <returns>The section scope to dispose when the footer content is complete.</returns>
     public PanelSection BeginFooter() => new(Element.Provider, PanelSectionType.Footer, TextWriter);
 
     /// <inheritdoc/>

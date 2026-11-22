@@ -8,10 +8,10 @@ using Extenso.KendoGridBinder.Validations;
 namespace Extenso.KendoGridBinder;
 
 /// <summary>
-/// Represents the kendo grid.
+/// Applies a Kendo UI grid request to an <see cref="IQueryable{TEntity}"/> and exposes the data-source response.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
-/// <typeparam name="TViewModel">The type of the view model.</typeparam>
+/// <typeparam name="TEntity">The entity type being queried.</typeparam>
+/// <typeparam name="TViewModel">The row type returned to the grid. This may differ from <typeparamref name="TEntity"/> when a conversion is supplied.</typeparam>
 public class KendoGrid<TEntity, TViewModel>
 {
     private readonly Func<IQueryable<TEntity>, IEnumerable<TViewModel>> _conversion;
@@ -19,30 +19,36 @@ public class KendoGrid<TEntity, TViewModel>
     private readonly IQueryable<TEntity> _query;
 
     /// <summary>
-    /// Gets or sets the groups.
+    /// Gets or sets the grouped rows. The request constructor assigns a sequence of <see cref="KendoGroup"/> when the request groups rows, and <see langword="null"/> when it does not.
     /// </summary>
     public object Groups { get; set; }
     /// <summary>
-    /// Gets or sets the data.
+    /// Gets or sets the page of view models. The request constructor assigns <see langword="null"/> when the request groups rows.
     /// </summary>
     public IEnumerable<TViewModel> Data { get; set; }
     /// <summary>
-    /// Gets or sets the aggregates.
+    /// Gets or sets the aggregate values for the filtered rows. The request constructor assigns this when the request contains aggregates.
     /// </summary>
     public object Aggregates { get; set; }
     /// <summary>
-    /// Gets or sets the total.
+    /// Gets or sets the number of rows that match the filter, counted before skip and take are applied.
     /// </summary>
     public int Total { get; set; }
 
     /// <summary>
-    /// Initializes a new instance of the KendoGrid class.
+    /// Filters, sorts, pages, groups, and aggregates <paramref name="query"/> using <paramref name="request"/>.
     /// </summary>
-    /// <param name="request">The request.</param>
-    /// <param name="query">The query.</param>
-    /// <param name="mappings">The mappings.</param>
-    /// <param name="conversion">The conversion.</param>
-    /// <param name="includes">The includes.</param>
+    /// <param name="request">The Kendo request. <see cref="KendoGridBaseRequest.FilterObjectWrapper"/> filters the query, <see cref="KendoGridBaseRequest.SortObjects"/> orders it, and <see cref="KendoGridBaseRequest.Skip"/> and <see cref="KendoGridBaseRequest.Take"/> page it.</param>
+    /// <param name="query">The source query.</param>
+    /// <param name="mappings">Optional map of view-model field names to entity paths used in dynamic LINQ. <see langword="null"/> leaves field names unchanged.</param>
+    /// <param name="conversion">Optional function that materializes the paged query as view models. <see langword="null"/> enumerates the query and casts each row to <typeparamref name="TViewModel"/>.</param>
+    /// <param name="includes">Navigation paths selected alongside each entity when the request groups or aggregates.</param>
+    /// <remarks>
+    /// <see cref="Total"/> is the filtered count before paging.
+    /// When <see cref="KendoGridBaseRequest.GroupObjects"/> is set, paging is applied to the entity query and the result is assigned to <see cref="Groups"/> with <see cref="Data"/> left <see langword="null"/>.
+    /// When no sort is supplied for a flat page, the query is ordered by the first property whose type is a predefined sortable type, such as <see cref="string"/>, a numeric type, <see cref="DateTime"/>, or <see cref="Guid"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="query"/> is <see langword="null"/>.</exception>
     public KendoGrid(
          KendoGridBaseRequest request,
          IQueryable<TEntity> query,
@@ -100,10 +106,11 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Initializes a new instance of the KendoGrid class.
+    /// Initializes a grid from an already materialized page, without applying a request.
     /// </summary>
-    /// <param name="list">The list.</param>
-    /// <param name="totalCount">The total count.</param>
+    /// <param name="list">The rows assigned to <see cref="Data"/>.</param>
+    /// <param name="totalCount">The value assigned to <see cref="Total"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="list"/> is <see langword="null"/>.</exception>
     protected KendoGrid(IEnumerable<TViewModel> list, int totalCount)
     {
         Guard.NotNull(list, nameof(list));
@@ -113,9 +120,11 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Returns the value as the queryable.
+    /// Returns the filtered, sorted, and paged entity query.
     /// </summary>
-    /// <returns>The queryable.</returns>
+    /// <returns>
+    /// The query after filter, sort, skip, and take, or <see langword="null"/> when the request grouped the rows or this instance was created from a list.
+    /// </returns>
     public IQueryable<TEntity> AsQueryable() => _query;
 
     private IQueryable<TEntity> ApplyFiltering(IQueryable<TEntity> query, FilterObjectWrapper filter)
@@ -164,12 +173,12 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Applies the grouping and sorting.
+    /// Groups <paramref name="query"/> by the request's group fields and returns one <see cref="KendoGroup"/> per key.
     /// </summary>
-    /// <param name="query">The query.</param>
-    /// <param name="includes">The includes.</param>
-    /// <param name="request">The request.</param>
-    /// <returns>The grouping and sorting.</returns>
+    /// <param name="query">The filtered entity query.</param>
+    /// <param name="includes">Navigation paths selected with each entity. <see langword="null"/> selects only the entity.</param>
+    /// <param name="request">The request that supplies group fields, sorts, aggregates, skip, and take.</param>
+    /// <returns>The groups for the current page. The page is taken from the entity query before the rows are grouped. An empty query returns an empty list.</returns>
     protected IEnumerable<KendoGroup> ApplyGroupingAndSorting(IQueryable<TEntity> query, IList<string> includes, KendoGridBaseRequest request)
     {
         bool hasAggregates = request.GroupObjects.Any(g => g.AggregateObjects.Any());
@@ -290,10 +299,10 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Gets the sorting.
+    /// Builds a dynamic LINQ order-by clause from <paramref name="sortObjects"/>.
     /// </summary>
-    /// <param name="sortObjects">The sort objects.</param>
-    /// <returns>The sorting.</returns>
+    /// <param name="sortObjects">The sorts, in order. Field names are rewritten to entity paths when a map exists.</param>
+    /// <returns>The order-by clause, or <see langword="null"/> when <paramref name="sortObjects"/> is <see langword="null"/> or the clause is empty or a single character.</returns>
     protected string GetSorting(IEnumerable<SortObject> sortObjects)
     {
         if (sortObjects == null)
@@ -306,10 +315,13 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Gets the filtering.
+    /// Builds a dynamic LINQ where clause from <paramref name="filter"/>.
     /// </summary>
-    /// <param name="filter">The filter.</param>
-    /// <returns>The filtering.</returns>
+    /// <param name="filter">The filter to render. Each field name is replaced with its entity path before the expression is built.</param>
+    /// <returns>
+    /// The where clause. Pair filters are parenthesized and joined with their own logic token, and the pairs are joined with the wrapper logic token.
+    /// Returns the text true when <paramref name="filter"/> contains no comparisons.
+    /// </returns>
     protected string GetFiltering(FilterObjectWrapper filter)
     {
         string finalExpression = string.Empty;
@@ -342,16 +354,16 @@ public class KendoGrid<TEntity, TViewModel>
     }
 
     /// <summary>
-    /// Maps the fieldfrom view modelto entity.
+    /// Rewrites a view-model field name to the entity path stored for it.
     /// </summary>
-    /// <param name="field">The field.</param>
-    /// <returns>The fieldfrom view modelto entity.</returns>
+    /// <param name="field">The view-model field name.</param>
+    /// <returns>The mapped entity path, or <paramref name="field"/> when it is <see langword="null"/> or no map contains it.</returns>
     protected string MapFieldfromViewModeltoEntity(string field) => _mappings != null && field != null && _mappings.ContainsKey(field) ? _mappings[field].Path : field;
 
     /// <summary>
-    /// Maps the fieldfrom entityto view model.
+    /// Rewrites an entity path back to the view-model field name that maps to it.
     /// </summary>
-    /// <param name="field">The field.</param>
-    /// <returns>The fieldfrom entityto view model.</returns>
+    /// <param name="field">The entity path.</param>
+    /// <returns>The view-model field name whose path equals <paramref name="field"/>, or <paramref name="field"/> when no map matches. The comparison is case-sensitive.</returns>
     protected string MapFieldfromEntitytoViewModel(string field) => _mappings != null && field != null && _mappings.Any(m => m.Value.Path == field) ? _mappings.First(kvp => kvp.Value.Path == field).Key : field;
 }

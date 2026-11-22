@@ -4,19 +4,26 @@ using Extenso.Collections;
 namespace Extenso.Data.QueryBuilder.Npgsql;
 
 /// <summary>
-/// Represents the npgsql select query builder.
+/// Builds a PostgreSQL <c>SELECT</c> statement and quotes identifiers with double quotes.
 /// </summary>
 public class NpgsqlSelectQueryBuilder : BaseSelectQueryBuilder
 {
     /// <summary>
-    /// Initializes a new instance of the NpgsqlSelectQueryBuilder class.
+    /// Initializes a new PostgreSQL <c>SELECT</c> query builder.
     /// </summary>
     public NpgsqlSelectQueryBuilder()
         : base()
     {
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Replaces the select list with <c>COUNT(*)</c> and clears the column <c>ORDER BY</c> clauses and the row limit.
+    /// </summary>
+    /// <returns>This builder, so calls can be chained.</returns>
+    /// <remarks>
+    /// A raw <c>ORDER BY</c> literal set with <see cref="ISelectQueryBuilder.OrderBy(string)"/> and the offset set with <see cref="ISelectQueryBuilder.Skip(int)"/> are left unchanged.
+    /// The offset is emitted only when <see cref="ISelectQueryBuilder.Take(int)"/> is later called with a positive count.
+    /// </remarks>
     public override ISelectQueryBuilder SelectCountAll()
     {
         selectedColumns.Clear();
@@ -26,7 +33,21 @@ public class NpgsqlSelectQueryBuilder : BaseSelectQueryBuilder
         return this;
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the PostgreSQL <c>SELECT</c> statement represented by this builder.
+    /// </summary>
+    /// <returns>The <c>SELECT</c> text, with leading and trailing whitespace removed.</returns>
+    /// <remarks>
+    /// Clauses are written in this order: <c>SELECT</c>, optional <c>DISTINCT</c>, the select list, <c>FROM</c>, joins, <c>WHERE</c>, <c>GROUP BY</c>, <c>HAVING</c>, <c>ORDER BY</c>, and <c>LIMIT</c>/<c>OFFSET</c>.
+    /// A positive row limit is written as <c>LIMIT count</c>. When the offset is also positive, <c>OFFSET offset</c> follows the limit.
+    /// An offset is omitted unless the row limit is also positive.
+    /// An empty select list emits <c>Table.*</c> when one table is selected and <c>*</c> otherwise.
+    /// A <see cref="bool"/> comparison value is written as <c>true</c> or <c>false</c>.
+    /// </remarks>
+    /// <exception cref="Exception">
+    /// Thrown when a <c>HAVING</c> clause is present and no <c>GROUP BY</c> column has been added,
+    /// or when a condition compares <see langword="null"/> or <see cref="DBNull.Value"/> with an operator other than <see cref="ComparisonOperator.EqualTo"/> or <see cref="ComparisonOperator.NotEqualTo"/>.
+    /// </exception>
     public override string BuildQuery()
     {
         var query = new StringBuilder();
@@ -184,10 +205,25 @@ public class NpgsqlSelectQueryBuilder : BaseSelectQueryBuilder
         return query.ToString().Trim();
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Wraps an identifier in PostgreSQL double quotes.
+    /// </summary>
+    /// <param name="identifier">The table, column, or alias to quote.</param>
+    /// <returns><paramref name="identifier"/> wrapped in double quotes.</returns>
+    /// <remarks>
+    /// Characters already in <paramref name="identifier"/>, including double quotes, are copied unchanged.
+    /// </remarks>
     protected override string EncloseIdentifier(string identifier) => string.Concat('"', identifier, '"');
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Formats a value for PostgreSQL, writing a <see cref="bool"/> as <c>true</c> or <c>false</c>.
+    /// </summary>
+    /// <param name="someValue">The value to format.</param>
+    /// <returns>
+    /// <c>true</c> or <c>false</c> when <paramref name="someValue"/> is a <see cref="bool"/>.
+    /// For any other non-null value, the text produced by <see cref="BaseSelectQueryBuilder.FormatSQLValue(object)"/>.
+    /// </returns>
+    /// <exception cref="NullReferenceException">Thrown when <paramref name="someValue"/> is <see langword="null"/>.</exception>
     protected override string FormatSQLValue(object someValue)
     {
         var type = someValue.GetType();

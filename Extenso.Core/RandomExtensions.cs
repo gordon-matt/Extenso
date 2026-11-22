@@ -3,39 +3,39 @@
 namespace Extenso;
 
 /// <summary>
-/// Provides a set of static methods for querying and manipulating instances of System.Random. Some of these can be useful for generating "dummy" data.
+/// Provides a set of static methods for querying and manipulating instances of <see cref="Random"/>. Some of these can be useful for generating "dummy" data.
 /// </summary>
 public static class RandomExtensions
 {
     extension(Random source)
     {
         /// <summary>
-        /// Returns a random System.Boolean.
+        /// Returns a random <see cref="bool"/>.
         /// </summary>
-        /// <returns>System.Boolean</returns>
+        /// <returns>A random <see cref="bool"/>.</returns>
         public bool NextBoolean() => source.Next(byte.MinValue, byte.MaxValue) > (byte.MaxValue / 2);
 
         /// <summary>
-        /// Returns a random System.Drawing.Color.
+        /// Returns a random <see cref="Color"/>.
         /// </summary>
         /// <param name="includeAlphaChannel">If true, a random value will also be generated for the alpha channel.</param>
-        /// <returns>System.Drawing.Color</returns>
+        /// <returns>A color whose red, green, and blue channels are random. The alpha channel is random when <paramref name="includeAlphaChannel"/> is <see langword="true"/>, and opaque otherwise.</returns>
         public Color NextColor(bool includeAlphaChannel = false) => includeAlphaChannel
             ? Color.FromArgb(source.Next(0, 255), source.Next(0, 255), source.Next(0, 255), source.Next(0, 255))
             : Color.FromArgb(source.Next(0, 255), source.Next(0, 255), source.Next(0, 255));
 
         /// <summary>
-        /// Returns a random System.DateTime between DateTime.MinValue and DateTime.MaxValue.
+        /// Returns a random <see cref="DateTime"/> between <see cref="DateTime.MinValue"/> and <see cref="DateTime.MaxValue"/>.
         /// </summary>
-        /// <returns>System.DateTime</returns>
+        /// <returns>A random date and time. The year is 1 through 9998, the month is 1 through 11, the day is 1 through 27, the hour is 0 through 22, and the minute and second are 0 through 58.</returns>
         public DateTime NextDateTime() => NextDateTime(source, DateTime.MinValue.Year, DateTime.MaxValue.Year);
 
         /// <summary>
-        /// Returns a random System.DateTime between the specified years.
+        /// Returns a random <see cref="DateTime"/> between the specified years.
         /// </summary>
-        /// <param name="minYear"></param>
-        /// <param name="maxYear"></param>
-        /// <returns>System.DateTime.</returns>
+        /// <param name="minYear">The inclusive lower bound for the year.</param>
+        /// <param name="maxYear">The exclusive upper bound for the year.</param>
+        /// <returns>A random date and time. The month is 1 through 11, the day is 1 through 27, the hour is 0 through 22, and the minute and second are 0 through 58.</returns>
         public DateTime NextDateTime(int minYear, int maxYear)
         {
             int year = source.Next(minYear, maxYear);
@@ -51,9 +51,10 @@ public static class RandomExtensions
         /// <summary>
         /// Returns a random element from the given sequence.
         /// </summary>
-        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="T">The type of the elements in <paramref name="collection"/>.</typeparam>
         /// <param name="collection">A collection from which to randomly select an object.</param>
-        /// <returns>A randomly selected object from the given System.Collections.Generic.IEnumerable`1.</returns>
+        /// <returns>A randomly selected object from the given <see cref="IEnumerable{T}"/>.</returns>
+        /// <remarks>The last element is never selected. The method throws <see cref="ArgumentOutOfRangeException"/> when <paramref name="collection"/> contains fewer than two elements.</remarks>
         public T NextFrom<T>(IEnumerable<T> collection)
         {
             int count = collection.Count();

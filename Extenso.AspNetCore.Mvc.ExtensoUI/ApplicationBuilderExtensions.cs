@@ -10,16 +10,20 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Provides extension methods for application builders.
+/// Registers Extenso UI on the application pipeline.
 /// </summary>
 public static class ApplicationBuilderExtensions
 {
     extension(IApplicationBuilder app)
     {
         /// <summary>
-        /// Uses the extenso UI.
+        /// Creates a <typeparamref name="TProvider"/> and stores that instance as both default providers.
         /// </summary>
-        /// <typeparam name="TProvider">The type of the provider.</typeparam>
+        /// <typeparam name="TProvider">The provider type to construct. It must derive from <see cref="BaseUIProvider"/> and have a public parameterless constructor.</typeparam>
+        /// <remarks>
+        /// Also stores an <see cref="IUrlHelper"/> from the application's <see cref="IUrlHelperFactory"/> so action links can be generated. Existing area registrations are cleared.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException"><see cref="IUrlHelperFactory"/> is not registered in the application services.</exception>
         public void UseExtensoUI<TProvider>()
             where TProvider : BaseUIProvider, new()
         {

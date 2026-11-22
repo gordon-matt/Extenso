@@ -6,16 +6,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.Foundation;
 
 /// <summary>
-/// Represents the foundation modal provider.
+/// Writes Foundation 6 reveal modal markup.
 /// </summary>
 public class FoundationModalProvider : IModalProvider
 {
     private readonly BaseUIProvider uiProvider;
 
     /// <summary>
-    /// Initializes a new instance of the FoundationModalProvider class.
+    /// Initializes the provider.
     /// </summary>
-    /// <param name="uiProvider">The UI provider.</param>
+    /// <param name="uiProvider">The UI provider supplied by <see cref="Foundation6UIProvider"/>. No method reads the value.</param>
     public FoundationModalProvider(BaseUIProvider uiProvider)
     {
         this.uiProvider = uiProvider;
@@ -24,10 +24,11 @@ public class FoundationModalProvider : IModalProvider
     #region IModalProvider Members
 
     /// <summary>
-    /// Begins the modal.
+    /// Writes the opening <c>div</c> for a Foundation 6 reveal modal.
+    /// Adds the <c>reveal</c> class, sets <c>id</c> to <see cref="Modal.Id"/>, and sets <c>data-reveal</c> to an empty value.
     /// </summary>
-    /// <param name="modal">The modal.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="modal">The modal whose attributes are written on the <c>div</c>.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginModal(Modal modal, TextWriter writer)
     {
         modal.EnsureClass("reveal");
@@ -43,11 +44,14 @@ public class FoundationModalProvider : IModalProvider
     }
 
     /// <summary>
-    /// Begins the modal section panel.
+    /// Writes the opening markup for a reveal section.
+    /// A header writes a <c>div</c> with class <c>modal-header</c> containing a <c>button</c> with class <c>close-button</c> and <c>data-close</c>, a <c>span</c> with the multiplication sign, and an <c>h1</c> with class <c>modal-title</c> whose text is <paramref name="title"/>.
+    /// A body writes an opening <c>div</c> with class <c>modal-body</c>.
+    /// A footer writes an opening <c>div</c> with class <c>modal-footer</c>.
     /// </summary>
-    /// <param name="section">The section.</param>
-    /// <param name="writer">The writer.</param>
-    /// <param name="title">The title.</param>
+    /// <param name="section">The section to open.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="title">The header text. Body and footer sections do not write it.</param>
     public void BeginModalSectionPanel(ModalSection section, TextWriter writer, string title = null)
     {
         switch (section)
@@ -70,26 +74,31 @@ $@"<button type=""button"" class=""close-button"" data-close aria-label=""Close"
     }
 
     /// <summary>
-    /// Performs the end modal section panel operation.
+    /// Writes the closing <c>div</c> tag for the section opened by <see cref="BeginModalSectionPanel"/>.
     /// </summary>
-    /// <param name="section">The section.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="section">The section being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndModalSectionPanel(ModalSection section, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end modal operation.
+    /// Writes two closing <c>div</c> tags.
     /// </summary>
-    /// <param name="modal">The modal.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="modal">The modal being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <remarks>
+    /// <see cref="BeginModal"/> writes one opening <c>div</c>.
+    /// </remarks>
     public void EndModal(Modal modal, TextWriter writer) => writer.Write("</div></div>");
 
     /// <summary>
-    /// Gets the modal launch button.
+    /// Returns a Foundation 6 button that opens the reveal modal.
+    /// The <c>button</c> has classes <c>button</c> and <c>primary</c>, <c>type</c> <c>button</c>, and <c>data-open</c> set to <paramref name="modalId"/>.
+    /// Its text is <paramref name="text"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal launch button.</returns>
+    /// <param name="modalId">The identifier of the modal to open.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes. This implementation does not apply them.</param>
+    /// <returns>The launch button.</returns>
     public IHtmlContent ModalLaunchButton(string modalId, string text, object htmlAttributes = null)
     {
         var builder = new FluentTagBuilder("button")
@@ -102,12 +111,13 @@ $@"<button type=""button"" class=""close-button"" data-close aria-label=""Close"
     }
 
     /// <summary>
-    /// Gets the modal close button.
+    /// Returns a Foundation 6 button whose <c>onclick</c> attribute is a function expression that calls <c>foundation</c> with <c>close</c> on <paramref name="modalId"/>.
+    /// The <c>button</c> has classes <c>button</c> and <c>secondary</c> and <c>type</c> <c>button</c>. Its text is <paramref name="text"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal close button.</returns>
+    /// <param name="modalId">The identifier inserted into the <c>onclick</c> script.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes. This implementation does not apply them.</param>
+    /// <returns>The close button.</returns>
     public IHtmlContent ModalCloseButton(string modalId, string text, object htmlAttributes = null)
     {
         var builder = new FluentTagBuilder("button")

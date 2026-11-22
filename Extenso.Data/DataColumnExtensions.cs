@@ -4,17 +4,32 @@ using Extenso.Reflection;
 namespace Extenso.Data;
 
 /// <summary>
-/// Provides extension methods for data columns.
+/// Provides extension methods for changing a <see cref="DataColumn"/>'s type and measuring its values.
 /// </summary>
 public static class DataColumnExtensions
 {
     extension(DataColumn column)
     {
         /// <summary>
-        /// Gets the change data type.
+        /// Replaces this column with a column of type <typeparamref name="T"/>, converting every existing value.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <returns>true when the condition is met; otherwise, false.</returns>
+        /// <typeparam name="T">The <see cref="DataColumn.DataType"/> of the replacement column.</typeparam>
+        /// <returns>
+        /// <see langword="true"/> if every value was converted and the original column was removed;
+        /// <see langword="false"/> if any value could not be parsed. On failure the table is left unchanged.
+        /// </returns>
+        /// <remarks>
+        /// <para>
+        /// Conversion is all or nothing. When <typeparamref name="T"/> is <see cref="string"/>, each value is
+        /// converted with <see cref="object.ToString"/>. Enum values are converted to their names.
+        /// Other target types are parsed with <c>TryParseOrDefault</c>.
+        /// </para>
+        /// <para>
+        /// The replacement keeps the original column name. Its ordinal is not preserved; use the overload that accepts a
+        /// <see cref="Func{T, TResult}"/> converter when the position must stay the same.
+        /// An empty table still replaces the column and returns <see langword="true"/>.
+        /// </para>
+        /// </remarks>
         public bool ChangeDataType<T>()
         {
             string temp = "_1_TEMP_1_";
@@ -81,11 +96,14 @@ public static class DataColumnExtensions
         }
 
         /// <summary>
-        /// Performs the change data type operation.
+        /// Replaces this column with a column of type <typeparamref name="TTo"/>, converting each value with <paramref name="convert"/>.
         /// </summary>
-        /// <typeparam name="TFrom">The type of the from.</typeparam>
-        /// <typeparam name="TTo">The type of the to.</typeparam>
-        /// <param name="convert">The convert.</param>
+        /// <typeparam name="TFrom">The type of the values currently stored in the column.</typeparam>
+        /// <typeparam name="TTo">The <see cref="DataColumn.DataType"/> of the replacement column.</typeparam>
+        /// <param name="convert">Converts one cell value from <typeparamref name="TFrom"/> to <typeparamref name="TTo"/>.</param>
+        /// <remarks>
+        /// The replacement keeps the original column name and ordinal. Exceptions thrown by <paramref name="convert"/> are not caught.
+        /// </remarks>
         public void ChangeDataType<TFrom, TTo>(Func<TFrom, TTo> convert)
         {
             string temp = "_1_TEMP_1_";
@@ -107,9 +125,11 @@ public static class DataColumnExtensions
         }
 
         /// <summary>
-        /// Gets the column length.
+        /// Gets the length of the longest string stored in this column.
         /// </summary>
-        /// <returns>The column length.</returns>
+        /// <returns>
+        /// The maximum of <see cref="string.Length"/> over each cell's <see cref="object.ToString"/> result, or <c>0</c> when the table has no rows.
+        /// </returns>
         public int ColumnLength()
         {
             int length = 0;

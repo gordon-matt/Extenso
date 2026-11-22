@@ -1,16 +1,19 @@
 ﻿namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Represents the data grid view multi line text box options.
+/// Stores the multiline and word-wrap flags copied from a <see cref="DataGridViewMultiLineTextBoxColumn"/> when a cell starts editing.
 /// </summary>
 public class DataGridViewMultiLineTextBoxOptions
 {
     /// <summary>
-    /// The multiline.
+    /// Holds the multiline flag most recently copied from the column being edited.
     /// </summary>
+    /// <remarks>The multiline editing control reads this field when it is constructed, and the cell also assigns the flag directly when editing begins.</remarks>
     public static bool multiline = false;
+
     /// <summary>
-    /// The wordwrap.
+    /// Holds the word-wrap flag most recently copied from the column being edited.
     /// </summary>
+    /// <remarks>The multiline editing control reads this field when it is constructed, and the cell also assigns the flag directly when editing begins.</remarks>
     public static bool wordwrap = false;
 }

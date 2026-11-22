@@ -5,88 +5,97 @@ using System.Text.RegularExpressions;
 namespace Extenso.Data;
 
 /// <summary>
-/// Provides extension methods for data tables.
+/// Provides extension methods for <see cref="DataTable"/> aggregation and delimited-text export.
 /// </summary>
 public static class DataTableExtensions
 {
     extension(DataTable table)
     {
         /// <summary>
-        /// Computes the average.
+        /// Returns the average of <paramref name="columnName"/> across every row.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <returns>The average.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The name of the column passed to the <c>AVG</c> expression.</param>
+        /// <returns>The average, converted to <typeparamref name="T"/>.</returns>
         public T ComputeAverage<T>(string columnName) => table.Compute<T>(columnName, "AVG");
 
         /// <summary>
-        /// Computes the count.
+        /// Returns the number of rows counted for <paramref name="columnName"/>.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <returns>The count.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The name of the column passed to the <c>COUNT</c> expression.</param>
+        /// <returns>The count, converted to <typeparamref name="T"/>.</returns>
         public T ComputeCount<T>(string columnName) => table.Compute<T>(columnName, "COUNT");
 
         /// <summary>
-        /// Computes the max.
+        /// Returns the maximum value of <paramref name="columnName"/> across every row.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <returns>The max.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The name of the column passed to the <c>MAX</c> expression.</param>
+        /// <returns>The maximum, converted to <typeparamref name="T"/>.</returns>
         public T ComputeMax<T>(string columnName) => table.Compute<T>(columnName, "MAX");
 
         /// <summary>
-        /// Computes the min.
+        /// Returns the minimum value of <paramref name="columnName"/> across every row.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <returns>The min.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The name of the column passed to the <c>MIN</c> expression.</param>
+        /// <returns>The minimum, converted to <typeparamref name="T"/>.</returns>
         public T ComputeMin<T>(string columnName) => table.Compute<T>(columnName, "MIN");
 
         /// <summary>
-        /// Computes the sum.
+        /// Returns the sum of <paramref name="columnName"/> across every row.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <returns>The sum.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The name of the column passed to the <c>SUM</c> expression.</param>
+        /// <returns>The sum, converted to <typeparamref name="T"/>.</returns>
         public T ComputeSum<T>(string columnName) => table.Compute<T>(columnName, "SUM");
 
         /// <summary>
-        /// Computes the value.
+        /// Evaluates <paramref name="functionName"/>(<paramref name="columnName"/>) with <see cref="DataTable.Compute(string, string)"/> and converts the result.
         /// </summary>
-        /// <typeparam name="T">The type of the value.</typeparam>
-        /// <param name="columnName">The column name.</param>
-        /// <param name="functionName">The function name.</param>
-        /// <returns>The t.</returns>
+        /// <typeparam name="T">The type to convert the aggregate result to.</typeparam>
+        /// <param name="columnName">The column name inserted into the aggregate expression. It is not quoted.</param>
+        /// <param name="functionName">The aggregate function name, such as <c>AVG</c>, <c>COUNT</c>, <c>MAX</c>, <c>MIN</c>, or <c>SUM</c>.</param>
+        /// <returns>The aggregate over all rows (the filter expression is empty), converted to <typeparamref name="T"/>.</returns>
         public T Compute<T>(string columnName, string functionName) =>
             (T)Convert.ChangeType(table.Compute(string.Format("{1}({0})", columnName, functionName), string.Empty), typeof(T));
 
         /// <summary>
-        /// Converts the value to the CSV.
+        /// Writes this table as comma-separated text.
         /// </summary>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
-        /// <returns>The CSV.</returns>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row of column names.</param>
+        /// <param name="alwaysEnquote">
+        /// <see langword="true"/> to wrap every field in double quotes.
+        /// <see langword="false"/> to quote a field only when it contains a comma, and to replace line breaks and tabs in unquoted fields with spaces.
+        /// </param>
+        /// <returns>The CSV text, including a trailing newline after each row.</returns>
         public string ToCsv(bool outputColumnNames = true, bool alwaysEnquote = true) =>
             ToDelimited(table, ",", outputColumnNames, alwaysEnquote);
 
         /// <summary>
-        /// Converts the value to the CSV.
+        /// Writes this table as a comma-separated file.
         /// </summary>
-        /// <param name="filePath">The file path.</param>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
-        /// <returns>true when the condition is met; otherwise, false.</returns>
+        /// <param name="filePath">The file to create or overwrite. Parent directories are created when they do not exist.</param>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row of column names.</param>
+        /// <param name="alwaysEnquote">
+        /// <see langword="true"/> to wrap every field in double quotes.
+        /// <see langword="false"/> to quote a field only when it contains a comma.
+        /// </param>
+        /// <returns><see langword="true"/> if the file was written; <see langword="false"/> if writing failed.</returns>
         public bool ToCsv(string filePath, bool outputColumnNames = true, bool alwaysEnquote = true) =>
             ToDelimited(table, filePath, ",", outputColumnNames, alwaysEnquote);
 
         /// <summary>
-        /// Converts the value to the delimited.
+        /// Writes this table as delimited text.
         /// </summary>
-        /// <param name="delimiter">The delimiter.</param>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
-        /// <returns>The delimited.</returns>
+        /// <param name="delimiter">The field separator. The default is a comma.</param>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row of column names.</param>
+        /// <param name="alwaysEnquote">
+        /// <see langword="true"/> to wrap every field in double quotes. Quotes already in a value are doubled.
+        /// <see langword="false"/> to quote a field only when it contains <paramref name="delimiter"/>, and to replace line breaks and tabs in unquoted fields with spaces.
+        /// </param>
+        /// <returns>The delimited text, including a trailing newline after each row.</returns>
         public string ToDelimited(string delimiter = ",", bool outputColumnNames = true, bool alwaysEnquote = true)
         {
             var sb = new StringBuilder(2000);
@@ -147,13 +156,16 @@ public static class DataTableExtensions
         }
 
         /// <summary>
-        /// Converts the value to the delimited.
+        /// Writes this table to a file as delimited text.
         /// </summary>
-        /// <param name="filePath">The file path.</param>
-        /// <param name="delimiter">The delimiter.</param>
-        /// <param name="outputColumnNames">The output column names.</param>
-        /// <param name="alwaysEnquote">The always enquote.</param>
-        /// <returns>true when the condition is met; otherwise, false.</returns>
+        /// <param name="filePath">The file to create or overwrite. Parent directories are created when they do not exist.</param>
+        /// <param name="delimiter">The field separator. The default is a comma.</param>
+        /// <param name="outputColumnNames"><see langword="true"/> to emit a header row of column names.</param>
+        /// <param name="alwaysEnquote">
+        /// <see langword="true"/> to wrap every field in double quotes.
+        /// <see langword="false"/> to quote a field only when it contains <paramref name="delimiter"/>.
+        /// </param>
+        /// <returns><see langword="true"/> if the file was written; <see langword="false"/> if writing failed.</returns>
         public bool ToDelimited(string filePath, string delimiter = ",", bool outputColumnNames = true, bool alwaysEnquote = true) =>
             table.ToDelimited(delimiter, outputColumnNames, alwaysEnquote).ToFile(filePath);
     }

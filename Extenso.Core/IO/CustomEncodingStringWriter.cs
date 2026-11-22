@@ -3,21 +3,21 @@
 namespace Extenso.IO;
 
 /// <summary>
-/// Inherits from System.IO.StringWriter, but allows the encoding to be specified.
+/// Inherits from <see cref="StringWriter"/>, but allows the encoding to be specified.
 /// </summary>
 public class CustomEncodingStringWriter : StringWriter
 {
     private readonly Encoding encoding;
 
     /// <summary>
-    /// Gets the System.Text.Encoding in which the output is written.
+    /// Gets the <see cref="Encoding"/> in which the output is written.
     /// </summary>
     public override Encoding Encoding => encoding ?? base.Encoding;
 
     /// <summary>
-    /// Initializes a new instance of the Extenso.IO.CustomEncodingStringWriter class with the specified System.Text.Encoding.
+    /// Initializes a new instance of the <see cref="CustomEncodingStringWriter"/> class with the specified <see cref="Encoding"/>.
     /// </summary>
-    /// <param name="encoding">The System.Text.Encoding in which the output should be written.</param>
+    /// <param name="encoding">The <see cref="Encoding"/> in which the output should be written.</param>
     public CustomEncodingStringWriter(Encoding encoding)
         : base()
     {
@@ -25,10 +25,10 @@ public class CustomEncodingStringWriter : StringWriter
     }
 
     /// <summary>
-    /// Initializes a new instance of the Extenso.IO.CustomEncodingStringWriter class with the specified System.Text.Encoding and format provider.
+    /// Initializes a new instance of the <see cref="CustomEncodingStringWriter"/> class with the specified <see cref="Encoding"/> and format provider.
     /// </summary>
-    /// <param name="encoding">The System.Text.Encoding in which the output should be written.</param>
-    /// <param name="formatProvider">An System.IFormatProvider object that controls formatting.</param>
+    /// <param name="encoding">The <see cref="Encoding"/> in which the output should be written.</param>
+    /// <param name="formatProvider">An <see cref="IFormatProvider"/> object that controls formatting.</param>
     public CustomEncodingStringWriter(Encoding encoding, IFormatProvider formatProvider)
         : base(formatProvider)
     {
@@ -36,10 +36,10 @@ public class CustomEncodingStringWriter : StringWriter
     }
 
     /// <summary>
-    /// Initializes a new instance of the Extenso.IO.CustomEncodingStringWriter class with the specified System.Text.Encoding that writes to the specified System.Text.StringBuilder.
+    /// Initializes a new instance of the <see cref="CustomEncodingStringWriter"/> class with the specified <see cref="Encoding"/> that writes to the specified <see cref="StringBuilder"/>.
     /// </summary>
-    /// <param name="encoding">The System.Text.Encoding in which the output should be written.</param>
-    /// <param name="sb">The System.Text.StringBuilder object to write to.</param>
+    /// <param name="encoding">The <see cref="Encoding"/> in which the output should be written.</param>
+    /// <param name="sb">The <see cref="StringBuilder"/> object to write to.</param>
     public CustomEncodingStringWriter(Encoding encoding, StringBuilder sb)
         : base(sb)
     {
@@ -47,11 +47,11 @@ public class CustomEncodingStringWriter : StringWriter
     }
 
     /// <summary>
-    /// Initializes a new instance of the Extenso.IO.CustomEncodingStringWriter class that writes to the specified System.Text.StringBuilder and has the specified System.Text.Encoding and format provider.
+    /// Initializes a new instance of the <see cref="CustomEncodingStringWriter"/> class that writes to the specified <see cref="StringBuilder"/> and has the specified <see cref="Encoding"/> and format provider.
     /// </summary>
-    /// <param name="encoding">The System.Text.Encoding in which the output should be written.</param>
-    /// <param name="sb">The System.Text.StringBuilder object to write to.</param>
-    /// <param name="formatProvider">An System.IFormatProvider object that controls formatting.</param>
+    /// <param name="encoding">The <see cref="Encoding"/> in which the output should be written.</param>
+    /// <param name="sb">The <see cref="StringBuilder"/> object to write to.</param>
+    /// <param name="formatProvider">An <see cref="IFormatProvider"/> object that controls formatting.</param>
     public CustomEncodingStringWriter(Encoding encoding, StringBuilder sb, IFormatProvider formatProvider)
         : base(sb, formatProvider)
     {

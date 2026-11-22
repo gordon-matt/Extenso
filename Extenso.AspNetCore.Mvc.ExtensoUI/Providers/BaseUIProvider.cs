@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.Providers;
 
 /// <summary>
-/// Represents the base UI provider.
+/// Provides shared anchor, button, and script behavior for a concrete UI library provider.
 /// </summary>
 public abstract class BaseUIProvider : IExtensoUIProvider
 {
     /// <summary>
-    /// Gets or sets the scripts.
+    /// Gets or sets the JavaScript statements returned by <see cref="RenderScripts"/>.
     /// </summary>
+    /// <remarks>
+    /// Reading the property creates an empty collection when no value has been stored.
+    /// </remarks>
     public ICollection<string> Scripts
     {
         get => field ??= [];
@@ -23,9 +26,9 @@ public abstract class BaseUIProvider : IExtensoUIProvider
     #region IExtensoUIProvider Members
 
     /// <summary>
-    /// Renders the scripts.
+    /// Returns the queued JavaScript statements separated by line breaks, then clears <see cref="Scripts"/>.
     /// </summary>
-    /// <returns>The scripts.</returns>
+    /// <returns>The queued script text.</returns>
     public virtual IHtmlContent RenderScripts()
     {
         var result = new HtmlString(string.Join(Environment.NewLine, Scripts));
@@ -36,16 +39,21 @@ public abstract class BaseUIProvider : IExtensoUIProvider
     #region General
 
     /// <summary>
-    /// Gets the action link.
+    /// Returns an <c>a</c> element whose text is <paramref name="text"/> and whose CSS class comes from <see cref="GetButtonCssClass"/>.
+    /// Sets <c>href</c> to the URL for <paramref name="actionName"/>, <paramref name="controllerName"/>, and <paramref name="routeValues"/>, and merges <paramref name="htmlAttributes"/>.
     /// </summary>
-    /// <param name="html">The HTML.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="actionName">The action name.</param>
-    /// <param name="controllerName">The controller name.</param>
-    /// <param name="routeValues">The route values.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The action link.</returns>
+    /// <param name="html">The view HTML helper. This implementation does not read it.</param>
+    /// <param name="text">The link text.</param>
+    /// <param name="state">The visual state passed to <see cref="GetButtonCssClass"/>.</param>
+    /// <param name="actionName">The name of the target action.</param>
+    /// <param name="controllerName">The name of the target controller.</param>
+    /// <param name="routeValues">The route values for the URL, or <see langword="null"/>.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the anchor, or <see langword="null"/>.</param>
+    /// <returns>The anchor element.</returns>
+    /// <remarks>
+    /// The URL is produced by the <see cref="IUrlHelper"/> stored when <see cref="ApplicationBuilderExtensions.UseExtensoUI{TProvider}"/> runs.
+    /// An attribute that <paramref name="htmlAttributes"/> already supplies is left unchanged.
+    /// </remarks>
     public virtual IHtmlContent ActionLink(IHtmlHelper html, string text, State state, string actionName, string controllerName, object routeValues = null, object htmlAttributes = null)
     {
         string stateCss = GetButtonCssClass(state);
@@ -60,13 +68,17 @@ public abstract class BaseUIProvider : IExtensoUIProvider
     }
 
     /// <summary>
-    /// Gets the button.
+    /// Returns a <c>button</c> with <c>type</c> <c>button</c>, text <paramref name="text"/>, and the CSS class from <see cref="GetButtonCssClass"/>.
+    /// Merges <paramref name="htmlAttributes"/>. When <paramref name="onClick"/> is not <see langword="null"/> or empty, sets <c>onclick</c> to that script.
     /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="onClick">The on click.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The button.</returns>
+    /// <param name="text">The button text.</param>
+    /// <param name="state">The visual state passed to <see cref="GetButtonCssClass"/>.</param>
+    /// <param name="onClick">The script for the <c>onclick</c> attribute, or <see langword="null"/> or empty to omit it.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The button element.</returns>
+    /// <remarks>
+    /// An attribute that <paramref name="htmlAttributes"/> already supplies is left unchanged.
+    /// </remarks>
     public virtual IHtmlContent Button(string text, State state, string onClick = null, object htmlAttributes = null)
     {
         string stateCss = GetButtonCssClass(state);
@@ -86,12 +98,16 @@ public abstract class BaseUIProvider : IExtensoUIProvider
     }
 
     /// <summary>
-    /// Submits the button.
+    /// Returns a <c>button</c> with <c>type</c> <c>submit</c>, text <paramref name="text"/>, and the CSS class from <see cref="GetButtonCssClass"/>.
+    /// Merges <paramref name="htmlAttributes"/>.
     /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The button.</returns>
+    /// <param name="text">The button text.</param>
+    /// <param name="state">The visual state passed to <see cref="GetButtonCssClass"/>.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The submit button.</returns>
+    /// <remarks>
+    /// An attribute that <paramref name="htmlAttributes"/> already supplies is left unchanged.
+    /// </remarks>
     public virtual IHtmlContent SubmitButton(string text, State state, object htmlAttributes = null)
     {
         string stateCss = GetButtonCssClass(state);
@@ -109,24 +125,16 @@ public abstract class BaseUIProvider : IExtensoUIProvider
 
     #region Special
 
-    /// <summary>
-    /// Gets the accordion provider.
-    /// </summary>
+    /// <inheritdoc/>
     public abstract IAccordionProvider AccordionProvider { get; }
 
-    /// <summary>
-    /// Gets the modal provider.
-    /// </summary>
+    /// <inheritdoc/>
     public abstract IModalProvider ModalProvider { get; }
 
-    /// <summary>
-    /// Gets the panel provider.
-    /// </summary>
+    /// <inheritdoc/>
     public abstract IPanelProvider PanelProvider { get; }
 
-    /// <summary>
-    /// Gets the tabs provider.
-    /// </summary>
+    /// <inheritdoc/>
     public abstract ITabsProvider TabsProvider { get; }
 
     #endregion Special
@@ -134,9 +142,9 @@ public abstract class BaseUIProvider : IExtensoUIProvider
     #endregion IExtensoUIProvider Members
 
     /// <summary>
-    /// Gets the button CSS class.
+    /// Returns the CSS class for a button or link in the specified <paramref name="state"/>.
     /// </summary>
-    /// <param name="state">The state.</param>
-    /// <returns>The button CSS class.</returns>
+    /// <param name="state">The visual state to map.</param>
+    /// <returns>The CSS class string for <paramref name="state"/>.</returns>
     protected abstract string GetButtonCssClass(State state);
 }

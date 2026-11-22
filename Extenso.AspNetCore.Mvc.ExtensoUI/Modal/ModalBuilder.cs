@@ -3,9 +3,9 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the modal builder.
+/// Writes a <see cref="Modal"/> and the sections opened inside its <see langword="using"/> block.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TModel">The type of the view model.</typeparam>
 public class ModalBuilder<TModel> : BuilderBase<TModel, Modal>
 {
     internal ModalBuilder(IHtmlHelper<TModel> htmlHelper, Modal modal)
@@ -14,22 +14,22 @@ public class ModalBuilder<TModel> : BuilderBase<TModel, Modal>
     }
 
     /// <summary>
-    /// Begins the header.
+    /// Opens the modal header and returns the scope that closes it.
     /// </summary>
-    /// <param name="title">The title.</param>
-    /// <returns>The header.</returns>
+    /// <param name="title">The header text.</param>
+    /// <returns>The section scope to dispose when the header content is complete.</returns>
     public ModalSectionPanel BeginHeader(string title) => new(Element.Provider, ModalSection.Header, TextWriter, title);
 
     /// <summary>
-    /// Begins the body.
+    /// Opens the modal body and returns the scope that closes it.
     /// </summary>
-    /// <returns>The body.</returns>
+    /// <returns>The section scope to dispose when the body content is complete.</returns>
     public ModalSectionPanel BeginBody() => new(Element.Provider, ModalSection.Body, TextWriter);
 
     /// <summary>
-    /// Begins the footer.
+    /// Opens the modal footer and returns the scope that closes it.
     /// </summary>
-    /// <returns>The footer.</returns>
+    /// <returns>The section scope to dispose when the footer content is complete.</returns>
     public ModalSectionPanel BeginFooter() => new(Element.Provider, ModalSection.Footer, TextWriter);
 
     /// <inheritdoc/>

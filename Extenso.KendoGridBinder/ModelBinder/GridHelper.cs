@@ -7,16 +7,16 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder.ModelBinder;
 
 /// <summary>
-/// Provides grid helper.
+/// Builds a Kendo UI grid request from a query string or from a JSON body.
 /// </summary>
 public static class GridHelper
 {
     /// <summary>
-    /// Parses the value.
+    /// Reads paging, filter, sort, group, and aggregate values from a Kendo query string.
     /// </summary>
-    /// <typeparam name="T">The type of the value.</typeparam>
-    /// <param name="queryString">The query string.</param>
-    /// <returns>The t.</returns>
+    /// <typeparam name="T">The request type to create. It must have a public parameterless constructor.</typeparam>
+    /// <param name="queryString">The Kendo query or form values, including take, skip, page, and pageSize.</param>
+    /// <returns>A new <typeparamref name="T"/> with those values set. <see cref="KendoGridBaseRequest.Logic"/> is left unset.</returns>
     public static T Parse<T>(NameValueCollection queryString) where T : KendoGridBaseRequest, new() => new()
     {
         Take = queryString.GetQueryValue("take", (int?)null),
@@ -31,10 +31,10 @@ public static class GridHelper
     };
 
     /// <summary>
-    /// Parses the value.
+    /// Deserializes a Kendo grid JSON body into an API request.
     /// </summary>
-    /// <param name="jsonRequest">The JSON request.</param>
-    /// <returns>The kendo grid API request.</returns>
+    /// <param name="jsonRequest">The JSON for a <see cref="GridRequest"/>, including take, skip, page, pagesize, logic, filter, sort, group, and aggregate.</param>
+    /// <returns>A <see cref="KendoGridApiRequest"/> with the paging and logic copied and the filter, sort, group, and aggregate collections mapped.</returns>
     public static KendoGridApiRequest Parse(string jsonRequest)
     {
         var kendoJsonRequest = JsonConvert.DeserializeObject<GridRequest>(jsonRequest);

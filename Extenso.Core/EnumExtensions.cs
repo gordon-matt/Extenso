@@ -63,13 +63,13 @@ public static class EnumExtensions
 
     /// <summary>
     /// Gets a value that is used for display in the UI. If the given enum value is decorated with a
-    /// System.ComponentModel.DataAnnotations.DisplayAttribute, the Name property of that is used.
+    /// <see cref="DisplayAttribute"/>, the Name property of that is used.
     /// Otherwise, the text value of the enumeration is treated as pascal case and thus spaces
     /// are added in front of each capital letter.
     /// </summary>
     /// <typeparam name="T">The type of the enumeration.</typeparam>
     /// <param name="enum">The enumeration member to get the display name for.</param>
-    /// <returns>A System.String that is used for display in the UI.</returns>
+    /// <returns>A <see cref="string"/> that is used for display in the UI.</returns>
     public static string GetDisplayName<T>(T @enum)
     {
         if (@enum is not Enum)
@@ -96,16 +96,16 @@ public static class EnumExtensions
 
     /// <summary>
     /// Gets a value that is used for display in the UI. If the given enum value is decorated with a
-    /// System.ComponentModel.DataAnnotations.DisplayAttribute, the Name property of that is used.
+    /// <see cref="DisplayAttribute"/>, the Name property of that is used.
     /// Otherwise, the text value of the enum value is treated as pascal case and thus spaces
     /// are added in front of each capital letter.
     /// </summary>
     /// <typeparam name="T">The type of the enumeration.</typeparam>
     /// <param name="enum">The enumeration member to get the display name for.</param>
     /// <param name="order">
-    /// When this method returns, order contains a System.Int32 whose value can be used to place the return value above or below other values retrieved from this method.
+    /// When this method returns, order contains an <see cref="int"/> whose value can be used to place the return value above or below other values retrieved from this method.
     /// </param>
-    /// <returns>A System.String that is used for display in the UI.</returns>
+    /// <returns>A <see cref="string"/> that is used for display in the UI.</returns>
     public static string GetDisplayName<T>(T @enum, out int order)
     {
         order = 0;
@@ -136,7 +136,7 @@ public static class EnumExtensions
 
     /// <summary>
     /// Gets a collection of values that are used for display in the UI. If a given enum value is decorated with a
-    /// System.ComponentModel.DataAnnotations.DisplayAttribute, the Name property of that is used.
+    /// <see cref="DisplayAttribute"/>, the Name property of that is used.
     /// Otherwise, the text value of the enum value is treated as pascal case and thus spaces
     /// are added in front of each capital letter.
     /// </summary>

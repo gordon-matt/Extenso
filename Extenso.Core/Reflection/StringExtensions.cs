@@ -54,7 +54,7 @@ public static class StringExtensions
         /// <param name="result">
         /// When this method returns, contains the value equivalent of that represented in input,
         /// if the conversion succeeded, or default(T) if the conversion failed. The conversion
-        /// fails if the input parameter is null or System.String.Empty, is not of the correct
+        /// fails if the input parameter is null or <see cref="string.Empty"/>, is not of the correct
         /// format, or represents an invalid value for the specified type. This parameter is passed
         /// uninitialized; any value originally supplied in result will be overwritten.
         /// </param>
@@ -68,7 +68,7 @@ public static class StringExtensions
         /// <param name="result">
         /// When this method returns, contains the value equivalent of that represented in input,
         /// if the conversion succeeded, or defaultValue if the conversion failed. The conversion
-        /// fails if the input parameter is null or System.String.Empty, is not of the correct
+        /// fails if the input parameter is null or <see cref="string.Empty"/>, is not of the correct
         /// format, or represents an invalid value for the specified type. This parameter is passed
         /// uninitialized; any value originally supplied in result will be overwritten.
         /// </param>

@@ -3,7 +3,7 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the tab panel.
+/// Writes one tab panel and writes its closing markup when disposed.
 /// </summary>
 public class TabPanel : IDisposable
 {
@@ -11,12 +11,12 @@ public class TabPanel : IDisposable
     private readonly IExtensoUIProvider provider;
 
     /// <summary>
-    /// Gets or sets the identifier.
+    /// Gets the <c>id</c> written on the tab panel.
     /// </summary>
     public string Id { get; private set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is active.
+    /// Gets a value indicating whether the panel is the active panel.
     /// </summary>
     public bool IsActive { get; private set; }
 
@@ -35,7 +35,7 @@ public class TabPanel : IDisposable
     }
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Writes the tab panel's closing markup.
     /// </summary>
     public void Dispose() => provider.TabsProvider.EndTabPanel(textWriter);
 }

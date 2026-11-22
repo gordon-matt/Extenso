@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder.ModelBinder;
 
 /// <summary>
-/// Provides group helper.
+/// Reads Kendo UI grid groups from a query string or from JSON stored in that query string.
 /// </summary>
 public static class GroupHelper
 {
@@ -14,10 +14,10 @@ public static class GroupHelper
     private static readonly Regex GroupAggregateRegex = new(@"^group\[(\d*)\]\[aggregates\]\[(\d*)\]\[(field|aggregate)\]$", RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// Parses the value.
+    /// Parses the groups from <paramref name="queryString"/>.
     /// </summary>
-    /// <param name="queryString">The query string.</param>
-    /// <returns>The group objects.</returns>
+    /// <param name="queryString">The Kendo query values. A non-empty group entry is a JSON array; otherwise keys that start with group supply the field, direction, and aggregates.</param>
+    /// <returns>The groups, or <see langword="null"/> when no group is present, the JSON is empty, or the parsed list is empty.</returns>
     public static IEnumerable<GroupObject> Parse(NameValueCollection queryString)
     {
         // If there is a group query parameter, try to parse the value as json
@@ -39,10 +39,10 @@ public static class GroupHelper
     }
 
     /// <summary>
-    /// Maps the value.
+    /// Returns <paramref name="groups"/> when it contains at least one group.
     /// </summary>
-    /// <param name="groups">The groups.</param>
-    /// <returns>The group objects.</returns>
+    /// <param name="groups">The groups deserialized from JSON.</param>
+    /// <returns><paramref name="groups"/> materialized to a list, or <see langword="null"/> when <paramref name="groups"/> is <see langword="null"/> or empty.</returns>
     public static IEnumerable<GroupObject> Map(IEnumerable<GroupObject> groups)
     {
         if (groups == null)

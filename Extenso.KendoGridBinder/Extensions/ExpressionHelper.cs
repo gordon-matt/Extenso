@@ -4,18 +4,21 @@ using System.Reflection;
 namespace Extenso.KendoGridBinder.Extensions;
 
 /// <summary>
-/// Provides expression helper.
+/// Builds typed property lambdas from dotted member paths used by grid sorting.
 /// </summary>
 public static class ExpressionHelper
 {
     /// <summary>
-    /// Creates the expression from path.
-    /// http://stackoverflow.com/questions/26089918/dynamically-create-sort-lambda-expression
+    /// Creates a lambda that reads the member at <paramref name="propertyPath"/>.
     /// </summary>
-    /// <typeparam name="T">The type from the object.</typeparam>
-    /// <typeparam name="TProperty">The type from the property.</typeparam>
-    /// <param name="propertyPath">The property path.</param>
-    /// <returns>Expression{Func{T, TProperty}}</returns>
+    /// <typeparam name="T">The type of the lambda parameter.</typeparam>
+    /// <typeparam name="TProperty">The type the member is returned as.</typeparam>
+    /// <param name="propertyPath">A dotted path of property names, such as Company.Name.</param>
+    /// <returns>
+    /// A lambda whose body is the property chain.
+    /// A value-type member is converted to <typeparamref name="TProperty"/>; a reference-type member is returned as-is.
+    /// </returns>
+    /// <exception cref="ArgumentException">A segment of <paramref name="propertyPath"/> is not a property of the preceding type.</exception>
     public static Expression<Func<T, TProperty>> CreateTypedExpressionFromPath<T, TProperty>(string propertyPath)
     {
         var param = Expression.Parameter(typeof(T), "x");
@@ -32,10 +35,11 @@ public static class ExpressionHelper
     }
 
     /// <summary>
-    /// Creates the expression from path.
+    /// Creates a lambda that reads the member at <paramref name="propertyPath"/> as <see cref="object"/>.
     /// </summary>
-    /// <typeparam name="T">The type from the object</typeparam>
-    /// <param name="propertyPath">The property path.</param>
-    /// <returns>Expression{Func{T, object}}</returns>
+    /// <typeparam name="T">The type of the lambda parameter.</typeparam>
+    /// <param name="propertyPath">A dotted path of property names, such as Company.Name.</param>
+    /// <returns>A lambda that returns the member. Value-type members are boxed.</returns>
+    /// <exception cref="ArgumentException">A segment of <paramref name="propertyPath"/> is not a property of the preceding type.</exception>
     public static Expression<Func<T, object>> CreateTypedExpressionFromPath<T>(string propertyPath) => CreateTypedExpressionFromPath<T, object>(propertyPath);
 }

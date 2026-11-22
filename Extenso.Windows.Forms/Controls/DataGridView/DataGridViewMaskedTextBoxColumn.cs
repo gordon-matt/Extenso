@@ -22,8 +22,19 @@ namespace Extenso.Windows.Forms.Controls;
 //  this one sets the basics and Cell Template values controlling the
 //  default behaviour for cells of this column type.
 /// <summary>
-/// Represents the data grid view masked text box column.
+/// Hosts masked text box cells in a <see cref="DataGridView"/>.
 /// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="Mask"/>, <see cref="PromptChar"/>, <see cref="IncludeLiterals"/>, <see cref="IncludePrompt"/>, and <see cref="ValidatingType"/> are stored on the column and copied to the template cell.
+/// When the column belongs to a grid, each setter also copies the new value to <c>Rows[i].Cells[i]</c> when that cell is a masked text box cell. The column index is not used.
+/// </para>
+/// <para>
+/// While editing, the mask comes from the cell when the cell mask is not empty and otherwise from <see cref="Mask"/>.
+/// The prompt character and validating type come from the cell.
+/// <see cref="IncludeLiterals"/> and <see cref="IncludePrompt"/> are not assigned to the editing control.
+/// </para>
+/// </remarks>
 public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
 {
     //CUSTOM CODE
@@ -39,7 +50,7 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //  to its base constructor an instance of a DataGridViewMaskedTextBoxCell
     //  class to use as the basic template.
     /// <summary>
-    /// Initializes a new instance of the DataGridViewMaskedTextBoxColumn class.
+    /// Initializes a new instance of the <see cref="DataGridViewMaskedTextBoxColumn"/> class whose template is a masked text box cell.
     /// </summary>
     public DataGridViewMaskedTextBoxColumn() : base(new DataGridViewMaskedTextBoxCell())
     {
@@ -50,7 +61,13 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //  A DataGridViewMaskedTextBoxCell cell which will serve as the template cell
     //  for this column.
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets or sets the template used to create cells for the column.
+    /// </summary>
+    /// <exception cref="InvalidCastException">
+    /// Thrown when the assigned value is not <see langword="null"/> and a <see cref="DataGridViewMaskedTextBoxCell"/> is not assignment-compatible with that value's runtime type.
+    /// The exception message is "Cell type is not based upon the DataGridViewMaskedTextBoxCell."
+    /// </exception>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public override DataGridViewCell CellTemplate
     {
@@ -69,8 +86,12 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Gets or sets the fore color.
+    /// Gets or sets the foreground color stored for masked editing controls.
     /// </summary>
+    /// <remarks>
+    /// The setter also assigns <see cref="DataGridViewMaskedTextBoxOptions.foreClr"/>.
+    /// The editing control applies that shared color instead of the cell style's foreground color.
+    /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color ForeColor
     {
@@ -88,8 +109,9 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //  See the DataGridViewMaskedTextBox control documentation for more details.
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is include literals.
+    /// Gets or sets a value indicating whether literal mask characters are recorded on the column and its cells.
     /// </summary>
+    /// <remarks>The value is copied as described on the class. The editing control does not read it when editing begins.</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual bool IncludeLiterals
     {
@@ -134,8 +156,9 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //   See the DataGridViewMaskedTextBox control documentation for more details.
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is include prompt.
+    /// Gets or sets a value indicating whether prompt characters are recorded on the column and its cells.
     /// </summary>
+    /// <remarks>The value is copied as described on the class. The editing control does not read it when editing begins.</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual bool IncludePrompt
     {
@@ -181,8 +204,9 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //  See the DataGridViewMaskedTextBox control documentation for more details.
     /// <summary>
-    /// Gets or sets the mask.
+    /// Gets or sets the mask used by the editing control when the cell's own mask is empty.
     /// </summary>
+    /// <remarks>The setter also copies the mask onto the template cell and the diagonal cells described on the class.</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual string Mask
     {
@@ -228,8 +252,9 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //  See the DataGridViewMaskedTextBox control documentation for more details.
     /// <summary>
-    /// Gets or sets the prompt char.
+    /// Gets or sets the prompt character copied onto the template cell and the diagonal cells described on the class.
     /// </summary>
+    /// <remarks>The editing control uses the cell's prompt character. A cell that has not been updated keeps the default underscore.</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual char PromptChar
     {
@@ -276,8 +301,9 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     //
     //  See the DataGridViewMaskedTextBox control documentation for more details.
     /// <summary>
-    /// Gets or sets the validating type.
+    /// Gets or sets the validating type copied onto the template cell and the diagonal cells described on the class.
     /// </summary>
+    /// <remarks>The editing control uses the cell's validating type. A new cell defaults that type to <see cref="string"/>, so this property affects editing only after the cell has been updated.</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public virtual Type ValidatingType
     {
@@ -317,7 +343,14 @@ public class DataGridViewMaskedTextBoxColumn : DataGridViewColumn
     }
 
     //CUSTOM CODE
-    /// <inheritdoc/>
+    /// <summary>
+    /// Creates a copy of the column and copies the <see cref="ForeColor"/> field onto it.
+    /// </summary>
+    /// <returns>The cloned column.</returns>
+    /// <remarks>
+    /// The copy does not write <see cref="DataGridViewMaskedTextBoxOptions.foreClr"/>.
+    /// <see cref="Mask"/>, <see cref="PromptChar"/>, <see cref="IncludeLiterals"/>, <see cref="IncludePrompt"/>, and <see cref="ValidatingType"/> stay at their default values on the copy.
+    /// </remarks>
     public override object Clone()
     {
         var col = (DataGridViewMaskedTextBoxColumn)base.Clone();

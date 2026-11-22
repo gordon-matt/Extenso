@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI.JQueryUI;
 
 /// <summary>
-/// Represents the j query UI accordion provider.
+/// Writes jQuery UI accordion markup.
 /// </summary>
 public class JQueryUIAccordionProvider : IAccordionProvider
 {
     private readonly BaseUIProvider uiProvider;
 
     /// <summary>
-    /// Initializes a new instance of the JQueryUIAccordionProvider class.
+    /// Initializes the provider with the UI provider that queues the accordion script.
     /// </summary>
-    /// <param name="uiProvider">The UI provider.</param>
+    /// <param name="uiProvider">The provider whose <see cref="BaseUIProvider.Scripts"/> collection receives the initialization script.</param>
     public JQueryUIAccordionProvider(BaseUIProvider uiProvider)
     {
         this.uiProvider = uiProvider;
@@ -23,10 +23,10 @@ public class JQueryUIAccordionProvider : IAccordionProvider
     #region IAccordionProvider Members
 
     /// <summary>
-    /// Begins the accordion.
+    /// Writes the opening <c>div</c> for a jQuery UI accordion and queues <c>accordion()</c> for <see cref="Accordion.Id"/>.
     /// </summary>
-    /// <param name="accordion">The accordion.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="accordion">The accordion whose attributes are written on the <c>div</c> and whose <c>id</c> selects the widget.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginAccordion(Accordion accordion, TextWriter writer)
     {
         uiProvider.Scripts.Add($@"$('#{accordion.Id}').accordion();");
@@ -40,26 +40,26 @@ public class JQueryUIAccordionProvider : IAccordionProvider
     }
 
     /// <summary>
-    /// Begins the accordion panel.
+    /// Writes an <c>h3</c> whose text is <paramref name="title"/> and an opening <c>div</c> for the panel content.
     /// </summary>
-    /// <param name="writer">The writer.</param>
-    /// <param name="title">The title.</param>
-    /// <param name="panelId">The panel identifier.</param>
-    /// <param name="parentAccordionId">The parent accordion identifier.</param>
-    /// <param name="expanded">The expanded.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="title">The heading text.</param>
+    /// <param name="panelId">The panel identifier. This implementation does not write it.</param>
+    /// <param name="parentAccordionId">The parent accordion identifier. This implementation does not write it.</param>
+    /// <param name="expanded">The expanded flag. This implementation does not write it.</param>
     public void BeginAccordionPanel(TextWriter writer, string title, string panelId, string parentAccordionId, bool expanded) => writer.Write($"<h3>{title}</h3><div>");
 
     /// <summary>
-    /// Performs the end accordion panel operation.
+    /// Writes the closing <c>div</c> tag for the panel opened by <see cref="BeginAccordionPanel"/>.
     /// </summary>
-    /// <param name="writer">The writer.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndAccordionPanel(TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end accordion operation.
+    /// Writes the closing <c>div</c> tag for the accordion opened by <see cref="BeginAccordion"/>.
     /// </summary>
-    /// <param name="accordion">The accordion.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="accordion">The accordion being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndAccordion(Accordion accordion, TextWriter writer) => writer.Write("</div>");
 
     #endregion IAccordionProvider Members

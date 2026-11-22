@@ -4,26 +4,26 @@ using Microsoft.AspNetCore.Html;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Specifies the modal section.
+/// Selects which section of a modal to open.
 /// </summary>
 public enum ModalSection
 {
     /// <summary>
-    /// The header value.
+    /// Selects the modal header.
     /// </summary>
     Header,
     /// <summary>
-    /// The body value.
+    /// Selects the modal body.
     /// </summary>
     Body,
     /// <summary>
-    /// The footer value.
+    /// Selects the modal footer.
     /// </summary>
     Footer
 }
 
 /// <summary>
-/// Represents the modal section panel.
+/// Writes one modal section and writes its closing markup when disposed.
 /// </summary>
 public class ModalSectionPanel : IDisposable
 {
@@ -31,7 +31,7 @@ public class ModalSectionPanel : IDisposable
     private readonly IExtensoUIProvider provider;
 
     /// <summary>
-    /// Gets or sets the section.
+    /// Gets the section that this scope opened.
     /// </summary>
     public ModalSection Section { get; private set; }
 
@@ -44,16 +44,16 @@ public class ModalSectionPanel : IDisposable
     }
 
     /// <summary>
-    /// Gets the modal close button.
+    /// Returns the close button from the active <see cref="IModalProvider"/>.
     /// </summary>
-    /// <param name="modalId">The modal identifier.</param>
-    /// <param name="text">The text.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
-    /// <returns>The modal close button.</returns>
+    /// <param name="modalId">The identifier passed to <see cref="IModalProvider.ModalCloseButton"/>.</param>
+    /// <param name="text">The button text.</param>
+    /// <param name="htmlAttributes">Additional HTML attributes for the button, or <see langword="null"/>.</param>
+    /// <returns>The close button.</returns>
     public IHtmlContent ModalCloseButton(string modalId, string text, object htmlAttributes = null) => provider.ModalProvider.ModalCloseButton(modalId, text, htmlAttributes);
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Writes the modal section's closing markup.
     /// </summary>
     public void Dispose() => provider.ModalProvider.EndModalSectionPanel(Section, textWriter);
 }

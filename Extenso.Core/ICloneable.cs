@@ -3,7 +3,7 @@
 /// <summary>
 /// Supports deep and shallow cloning, which create new instances of a class with the same value as an existing instance.
 /// </summary>
-/// <typeparam name="T"></typeparam>
+/// <typeparam name="T">The type of the cloned instance.</typeparam>
 public interface ICloneable<T>
 {
     /// <summary>

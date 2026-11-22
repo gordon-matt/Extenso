@@ -21,26 +21,28 @@ namespace Extenso.Windows.Forms.Controls;
 //  isn't too much different from a regular DataGridViewMaskedTextBox control,
 //  except that it implements the IDataGridViewEditingControl interface.
 /// <summary>
-/// Represents the data grid view masked text box editing control.
+/// Edits a masked text box cell and reports changes to the owning <see cref="DataGridView"/>.
 /// </summary>
 [ToolboxItem(false)]
 public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridViewEditingControl
 {
     /// <summary>
-    /// The data grid view.
+    /// Stores the <see cref="DataGridView"/> that owns the editing control.
     /// </summary>
     protected DataGridView dataGridView;
+
     /// <summary>
-    /// The row index.
+    /// Stores the index of the row that contains the cell being edited.
     /// </summary>
     protected int rowIndex;
+
     /// <summary>
-    /// The value changed.
+    /// Stores a value indicating whether the edited text has changed.
     /// </summary>
     protected bool valueChanged = false;
 
     /// <summary>
-    /// Initializes a new instance of the DataGridViewMaskedTextBoxEditingControl class.
+    /// Initializes a new instance of the <see cref="DataGridViewMaskedTextBoxEditingControl"/> class.
     /// </summary>
     public DataGridViewMaskedTextBoxEditingControl()
     {
@@ -48,15 +50,19 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     //  Notify DataGridView that the value has changed.
     /// <summary>
-    /// Notifies the data grid view of value change.
+    /// Marks the edited value as changed and notifies the owning grid that the current cell is dirty.
     /// </summary>
+    /// <remarks>No grid is notified when <see cref="dataGridView"/> is <see langword="null"/>.</remarks>
     protected virtual void NotifyDataGridViewOfValueChange()
     {
         this.valueChanged = true;
         this.dataGridView?.NotifyCurrentCellDirty(true);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Raises the text-changed event and notifies the owning grid that the edited value changed.
+    /// </summary>
+    /// <param name="e">The event data.</param>
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);
@@ -68,7 +74,7 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     //  Returns or sets the parent DataGridView.
     /// <summary>
-    /// Gets or sets the editing control data grid view.
+    /// Gets or sets the <see cref="DataGridView"/> that owns the editing control.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public DataGridView EditingControlDataGridView
@@ -79,8 +85,10 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     //  Sets/Gets the formatted value contents of this cell.
     /// <summary>
-    /// Gets or sets the editing control formatted value.
+    /// Gets or sets the text in the editing control.
     /// </summary>
+    /// <remarks>The setter assigns the result of <see cref="object.ToString"/> to <see cref="MaskedTextBox.Text"/> and notifies the grid.</remarks>
+    /// <exception cref="NullReferenceException">Thrown when the assigned value is <see langword="null"/>.</exception>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public object EditingControlFormattedValue
     {
@@ -96,7 +104,7 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
     //  template cell, but for other cells, might actually have a value
     //  greater than or equal to zero.
     /// <summary>
-    /// Gets or sets the editing control row index.
+    /// Gets or sets the index of the row that contains the cell being edited.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int EditingControlRowIndex
@@ -107,7 +115,7 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     //  Gets or sets our flag indicating whether the value has changed.
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is editing control value changed.
+    /// Gets or sets a value indicating whether the edited text has changed.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool EditingControlValueChanged
@@ -119,7 +127,7 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
     //  Indicates the cursor that should be shown when the user hovers their
     //  mouse over this cell when the editing control is shown.
     /// <summary>
-    /// Gets the editing panel cursor.
+    /// Gets the cursor shown for the editing panel, which is <see cref="Cursors.IBeam"/>.
     /// </summary>
     public Cursor EditingPanelCursor => Cursors.IBeam;
 
@@ -127,7 +135,7 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
     //  reposition the editing control every time value change is indicated.
     //  There is no need to do this for the DataGridViewMaskedTextBox.
     /// <summary>
-    /// Gets a value indicating whether this instance is reposition editing control on value change.
+    /// Gets a value indicating whether the grid should reposition the control when its value changes. This control returns <see langword="false"/>.
     /// </summary>
     public bool RepositionEditingControlOnValueChange => false;
 
@@ -135,9 +143,10 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
     //  the host DataGridView control and other editing controls
     //  before showing the editing control.
     /// <summary>
-    /// Applies the cell style to editing control.
+    /// Applies the cell font, background color, and alignment, and sets the foreground color from <see cref="DataGridViewMaskedTextBoxOptions.foreClr"/>.
     /// </summary>
-    /// <param name="dataGridViewCellStyle">The data grid view cell style.</param>
+    /// <param name="dataGridViewCellStyle">The style to copy onto the control.</param>
+    /// <exception cref="ArgumentException">Thrown when <see cref="DataGridViewCellStyle.Alignment"/> is not a left, center, or right alignment. The exception message is "Error: Invalid Content Alignment!".</exception>
     public void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle)
     {
         this.Font = dataGridViewCellStyle.Font;
@@ -152,11 +161,19 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
     //  or allowed to be processed by the grid. Handle cursor movement keys for the DataGridViewMaskedTextBox
     //  control; otherwise if the DataGridView doesn't want the input key then let the editing control handle it.
     /// <summary>
-    /// Gets the editing control wants input key.
+    /// Determines whether the editing control handles the specified key.
     /// </summary>
-    /// <param name="keyData">The key data.</param>
-    /// <param name="dataGridViewWantsInputKey">The data grid view wants input key.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <param name="keyData">The key that was pressed. Only the key code is examined; modifiers are ignored.</param>
+    /// <param name="dataGridViewWantsInputKey"><see langword="true"/> when the grid wants to handle the key; otherwise, <see langword="false"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when this control handles the key.
+    /// Right is handled unless the selection is empty and <see cref="TextBoxBase.SelectionStart"/> equals the length of <see cref="object.ToString"/>.
+    /// Left is handled unless the selection is empty and the caret is at position 0.
+    /// Home and End are handled unless the selection length equals the length of <see cref="object.ToString"/>.
+    /// Page Up and Page Down are handled when <see cref="EditingControlValueChanged"/> is <see langword="true"/>.
+    /// Delete is handled when the selection is not empty or the caret is before the length of <see cref="object.ToString"/>.
+    /// For every other key, the result is the opposite of <paramref name="dataGridViewWantsInputKey"/>.
+    /// </returns>
     public bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)
     {
         switch (keyData & Keys.KeyCode)
@@ -217,17 +234,17 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     //   Get the value of the editing control for formatting.
     /// <summary>
-    /// Gets the editing control formatted value.
+    /// Returns the text in the editing control.
     /// </summary>
-    /// <param name="context">The context.</param>
-    /// <returns>The editing control formatted value.</returns>
+    /// <param name="context">The formatting context. This value is not used.</param>
+    /// <returns>The current <see cref="MaskedTextBox.Text"/>.</returns>
     public object GetEditingControlFormattedValue(DataGridViewDataErrorContexts context) => this.Text;
 
     //  Prepare the editing control for edit.
     /// <summary>
-    /// Prepares the editing control for edit.
+    /// Selects all of the text, or moves the caret to the length of the string returned by <see cref="object.ToString"/>.
     /// </summary>
-    /// <param name="selectAll">The select all.</param>
+    /// <param name="selectAll"><see langword="true"/> to select all text; <see langword="false"/> to place the caret at that length.</param>
     public void PrepareEditingControlForEdit(bool selectAll)
     {
         if (selectAll)
@@ -246,8 +263,12 @@ public class DataGridViewMaskedTextBoxEditingControl : MaskedTextBox, IDataGridV
 
     #endregion IDataGridViewEditingControl Members
 
-    ///   Routine to translate between DataGridView
-    ///   content alignments and text box horizontal alignments.
+    /// <summary>
+    /// Translates a <see cref="DataGridViewContentAlignment"/> into a <see cref="HorizontalAlignment"/>.
+    /// </summary>
+    /// <param name="align">The alignment to translate.</param>
+    /// <returns>The corresponding horizontal alignment.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="align"/> is not a left, center, or right alignment.</exception>
     private static HorizontalAlignment translateAlignment(DataGridViewContentAlignment align) => align switch
     {
         DataGridViewContentAlignment.TopLeft or DataGridViewContentAlignment.MiddleLeft or DataGridViewContentAlignment.BottomLeft => HorizontalAlignment.Left,

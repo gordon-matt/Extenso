@@ -5,10 +5,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the mapped entity framework repository connection.
+/// An <see cref="IRepositoryConnection{TModel}"/> that queries <typeparamref name="TEntity"/> rows and projects them to <typeparamref name="TModel"/> without change tracking.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TEntity">The entity type stored in the database.</typeparam>
+/// <typeparam name="TModel">The model type the query returns.</typeparam>
+/// <remarks>
+/// Include paths are written against <typeparamref name="TModel"/> and translated to <typeparamref name="TEntity"/> includes.
+/// When this connection owns the context, <see cref="Dispose()"/> disposes it.
+/// A connection created to share another connection's context does not dispose that context.
+/// </remarks>
 public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntityFrameworkRepositoryConnection<TModel>
     where TEntity : class
 {
@@ -21,19 +26,17 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
 
     #endregion Private Members
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
+    /// <inheritdoc/>
     public DbContext Context { get; }
 
     #region Constructor / Destructor
 
     /// <summary>
-    /// Initializes a new instance of the MappedEntityFrameworkRepositoryConnection class.
+    /// Initializes a new instance of the <see cref="MappedEntityFrameworkRepositoryConnection{TEntity, TModel}"/> class.
     /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="entityModelMapper">The entity model mapper.</param>
-    /// <param name="isContextOwner">The is context owner.</param>
+    /// <param name="context">The context to query.</param>
+    /// <param name="entityModelMapper">The mapper that translates includes and projects entities to models.</param>
+    /// <param name="isContextOwner"><see langword="true"/> to dispose <paramref name="context"/> when this connection is disposed; otherwise, <see langword="false"/>.</param>
     public MappedEntityFrameworkRepositoryConnection(
         DbContext context,
         IEntityModelMapper<TEntity, TModel> entityModelMapper,
@@ -45,7 +48,7 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
     }
 
     /// <summary>
-    /// Releases resources used by the MappedEntityFrameworkRepositoryConnection class.
+    /// Finalizes this connection without disposing <see cref="Context"/>.
     /// </summary>
     ~MappedEntityFrameworkRepositoryConnection()
     {
@@ -57,10 +60,10 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
     #region IRepositoryConnection<TEntity> Members
 
     /// <summary>
-    /// Queries the value.
+    /// Returns a no-tracking query for every model, including each related path.
     /// </summary>
-    /// <param name="includePaths">The include paths.</param>
-    /// <returns>The t i queryable.</returns>
+    /// <param name="includePaths">Related paths written against <typeparamref name="TModel"/>. An empty array includes nothing. Each path is translated to a <typeparamref name="TEntity"/> include.</param>
+    /// <returns>A query that projects the loaded entities to <typeparamref name="TModel"/>.</returns>
     public virtual IQueryable<TModel> Query(params Expression<Func<TModel, dynamic>>[] includePaths)
     {
         var query = Context.Set<TEntity>().AsNoTracking();
@@ -78,11 +81,11 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
     }
 
     /// <summary>
-    /// Queries the value.
+    /// Returns a no-tracking query for the models that match <paramref name="predicate"/>, including each related path.
     /// </summary>
-    /// <param name="predicate">The predicate to apply.</param>
-    /// <param name="includePaths">The include paths.</param>
-    /// <returns>The t i queryable.</returns>
+    /// <param name="predicate">The condition that selects models. It is translated to an entity filter.</param>
+    /// <param name="includePaths">Related paths written against <typeparamref name="TModel"/>. An empty array includes nothing. Each path is translated to a <typeparamref name="TEntity"/> include.</param>
+    /// <returns>A query that projects the matching entities to <typeparamref name="TModel"/>.</returns>
     public virtual IQueryable<TModel> Query(Expression<Func<TModel, bool>> predicate, params Expression<Func<TModel, dynamic>>[] includePaths)
     {
         var mappedPredicate = entityModelMapper.MapPredicate(predicate);
@@ -105,7 +108,7 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
     #region IDisposable Members
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Disposes <see cref="Context"/> when this connection owns it.
     /// </summary>
     public void Dispose()
     {
@@ -114,9 +117,9 @@ public class MappedEntityFrameworkRepositoryConnection<TEntity, TModel> : IEntit
     }
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Disposes <see cref="Context"/> when this connection owns it and <paramref name="disposing"/> is <see langword="true"/>.
     /// </summary>
-    /// <param name="disposing">The disposing.</param>
+    /// <param name="disposing"><see langword="true"/> to dispose <see cref="Context"/>; <see langword="false"/> when called from the finalizer, which leaves <see cref="Context"/> alone.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (!isContextOwner)

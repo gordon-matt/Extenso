@@ -6,15 +6,19 @@ using Newtonsoft.Json;
 namespace Extenso.KendoGridBinder.ModelBinder;
 
 /// <summary>
-/// Provides sort helper.
+/// Reads Kendo UI grid sorts from a query string or from JSON stored in that query string.
 /// </summary>
 public static class SortHelper
 {
     /// <summary>
-    /// Parses the value.
+    /// Parses the sorts from <paramref name="queryString"/>.
     /// </summary>
-    /// <param name="queryString">The query string.</param>
-    /// <returns>The sort objects.</returns>
+    /// <param name="queryString">The Kendo query values. A non-empty sort entry is a JSON array; otherwise keys that start with sort are read.</param>
+    /// <returns>
+    /// The sorts in query order.
+    /// An empty JSON array produces an empty sequence.
+    /// Returns <see langword="null"/> when the sort entry is missing or empty and no indexed sort keys are present.
+    /// </returns>
     public static IEnumerable<SortObject> Parse(NameValueCollection queryString)
     {
         // If there is a sort query parameter, try to parse the value as json
@@ -43,18 +47,18 @@ public static class SortHelper
     }
 
     /// <summary>
-    /// Maps the value.
+    /// Copies <see cref="Sort.Field"/> and <see cref="Sort.Dir"/> into sort objects. The compare payload is not copied.
     /// </summary>
-    /// <param name="sort">The sort.</param>
-    /// <returns>The sort objects.</returns>
+    /// <param name="sort">The JSON sort descriptors.</param>
+    /// <returns>One <see cref="SortObject"/> per descriptor, or <see langword="null"/> when <paramref name="sort"/> is <see langword="null"/>.</returns>
     public static IEnumerable<SortObject> Map(IEnumerable<Sort> sort) => sort?.Select(s => new SortObject(s.Field, s.Dir));
 
     /// <summary>
-    /// Gets the sort objects.
+    /// Pairs indexed field keys with direction keys from a Kendo query string.
     /// </summary>
-    /// <param name="queryValues">The query values.</param>
-    /// <param name="sortKeys">The sort keys.</param>
-    /// <returns>The sort objects.</returns>
+    /// <param name="queryValues">The query values that contain the field names and directions.</param>
+    /// <param name="sortKeys">The keys that belong to the sort, including the field and dir entries.</param>
+    /// <returns>The sorts in field-key order, or <see langword="null"/> when <paramref name="sortKeys"/> contains no field entry.</returns>
     public static IEnumerable<SortObject> GetSortObjects(NameValueCollection queryValues, IEnumerable<string> sortKeys)
     {
         var list = new List<SortObject>();

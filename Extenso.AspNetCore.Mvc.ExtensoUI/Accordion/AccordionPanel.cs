@@ -3,7 +3,7 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the accordion panel.
+/// Writes one accordion panel and writes its closing markup when disposed.
 /// </summary>
 public class AccordionPanel : IDisposable
 {
@@ -24,7 +24,7 @@ public class AccordionPanel : IDisposable
     }
 
     /// <summary>
-    /// Releases the resources used by this instance.
+    /// Writes the accordion panel's closing markup.
     /// </summary>
     public void Dispose() => provider.AccordionProvider.EndAccordionPanel(textWriter);
 }

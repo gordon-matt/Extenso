@@ -6,8 +6,13 @@ using System.Windows.Forms.VisualStyles;
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Represents the data grid view radio button cell.
+/// Displays a list of radio buttons in a <see cref="DataGridView"/> cell and stores the selected item.
 /// </summary>
+/// <remarks>
+/// The cell derives from <see cref="DataGridViewComboBoxCell"/>, so it uses that type's item collection, data source, display member, and value member.
+/// <see cref="EditType"/> is <see langword="null"/>. The cell implements <see cref="IDataGridViewEditingCell"/> and edits in place instead of hosting an editing control.
+/// At most <see cref="MaxDisplayedItems"/> buttons are visible; the cell paints scroll buttons when more items exist.
+/// </remarks>
 [DebuggerDisplay("ColumnIndex = {ColumnIndex}, RowIndex = {RowIndex}")]
 public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridViewEditingCell
 {
@@ -72,7 +77,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     private PropertyDescriptor valueMemberProperty;
 
     /// <summary>
-    /// DataGridViewRadioButtonCell class constructor.
+    /// Initializes a new instance of the <see cref="DataGridViewRadioButtonCell"/> class with no selected item and at most three radio buttons visible.
     /// </summary>
     public DataGridViewRadioButtonCell()
     {
@@ -106,10 +111,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     // Indicates whether the cell listens to the grid's MouseUp event
     // Implementation of the IDataGridViewEditingCell interface starts here.
 
-    /// <summary>
-    /// Overrides the DataGridViewComboBox's implementation of the DataSource property to
-    /// initialize the displayMemberProperty and valueMemberProperty members.
-    /// </summary>
+    /// <inheritdoc />
     public override object DataSource
     {
         get => base.DataSource;
@@ -161,10 +163,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         }
     }
 
-    /// <summary>
-    /// Overrides the DataGridViewComboBox's implementation of the DisplayMember property to
-    /// update the displayMemberProperty member.
-    /// </summary>
+    /// <inheritdoc />
     public override string DisplayMember
     {
         get => base.DisplayMember;
@@ -176,8 +175,18 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Represents the cell's formatted value
+    /// Gets or sets the formatted value of the item selected while the cell is editing.
     /// </summary>
+    /// <remarks>
+    /// The getter returns the same value as <see cref="GetEditingCellFormattedValue"/>.
+    /// The setter selects the item whose display value equals the assigned value.
+    /// An empty string clears the selection.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <see cref="DataGridViewCell.FormattedValueType"/> is <see langword="null"/>,
+    /// when the value is <see langword="null"/> or is not assignment-compatible with that type,
+    /// or when no item has a matching display value.
+    /// </exception>
     public virtual object EditingCellFormattedValue
     {
         get => GetEditingCellFormattedValue(DataGridViewDataErrorContexts.Formatting);
@@ -221,7 +230,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Keeps track of whether the cell's value has changed or not.
+    /// Gets or sets a value indicating whether the selected item has changed.
     /// </summary>
     public virtual bool EditingCellValueChanged
     {
@@ -230,16 +239,20 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Overrides the base implementation to replace the 'complex editing experience'
-    /// with a 'simple editing experience'.
+    /// Gets the type of the hosted editing control. This cell returns <see langword="null"/> because it edits in place.
     /// </summary>
     public override Type EditType =>
             // Return null since no editing control is used for the editing experience.
             null;
 
     /// <summary>
-    /// Custom property that represents the maximum number of radio buttons shown by the cell.
+    /// Gets or sets the maximum number of radio buttons displayed in the cell.
     /// </summary>
+    /// <remarks>
+    /// The default is 3. The value must be from 1 through 100.
+    /// Setting the property invalidates the cell, or the whole column when this instance is the column template.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is less than 1 or greater than 100.</exception>
     [
         DefaultValue(DATAGRIDVIEWRADIOBUTTONCELL_defaultMaxDisplayedItems)
     ]
@@ -277,10 +290,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         }
     }
 
-    /// <summary>
-    /// Overrides the DataGridViewComboBox's implementation of the ValueMember property to
-    /// update the valueMemberProperty member.
-    /// </summary>
+    /// <inheritdoc />
     public override string ValueMember
     {
         get => base.ValueMember;
@@ -363,8 +373,9 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Custom implementation of the Clone method to copy over the special properties of the cell.
+    /// Creates a copy of the cell and copies <see cref="MaxDisplayedItems"/> onto the copy.
     /// </summary>
+    /// <returns>A <see cref="DataGridViewRadioButtonCell"/> with the same maximum displayed item count.</returns>
     public override object Clone()
     {
         var dataGridViewCell = base.Clone() as DataGridViewRadioButtonCell;
@@ -376,8 +387,14 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Returns the current formatted value of the cell
+    /// Returns the display value of the selected item.
     /// </summary>
+    /// <param name="context">The formatting context. This value is not used.</param>
+    /// <returns>
+    /// The selected item's display value when it is assignment-compatible with <see cref="DataGridViewCell.FormattedValueType"/>;
+    /// otherwise, <see langword="null"/>. Also returns <see langword="null"/> when no item is selected.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="DataGridViewCell.FormattedValueType"/> is <see langword="null"/>.</exception>
     public virtual object GetEditingCellFormattedValue(DataGridViewDataErrorContexts context)
     {
         if (this.FormattedValueType == null)
@@ -395,16 +412,15 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Called by the grid when the cell enters editing mode.
+    /// Prepares the cell for editing. This cell has no editing control, so the method does nothing.
     /// </summary>
+    /// <param name="selectAll">Ignored. The cell does not change a text selection.</param>
     public virtual void PrepareEditingCellForEdit(bool selectAll)
     {
         // This cell type has nothing to do here.
     }
 
-    /// <summary>
-    /// Returns whether calling the OnContentClick method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool ContentClickUnsharesRow(DataGridViewCellEventArgs e)
     {
         var ptCurrentCell = this.DataGridView.CurrentCellAddress;
@@ -413,14 +429,18 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
                this.DataGridView.IsCurrentCellInEditMode;
     }
 
-    /// <summary>
-    /// Returns whether calling the OnEnter method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool EnterUnsharesRow(int rowIndex, bool throughMouseClick) => this.focusedItemIndex == -1;
 
     /// <summary>
-    /// Custom implementation of the GetContentBounds method which delegates most of the work to the ComputeLayout function.
+    /// Returns the bounds of the radio buttons displayed in the cell.
     /// </summary>
+    /// <param name="graphics">The graphics context used to measure the layout.</param>
+    /// <param name="cellStyle">The style applied to the cell.</param>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
+    /// <returns>
+    /// The bounds of the displayed radio buttons, or <see cref="Rectangle.Empty"/> when the cell has no grid, the row index is negative, or the cell has no owning column.
+    /// </returns>
     protected override Rectangle GetContentBounds(Graphics graphics, DataGridViewCellStyle cellStyle, int rowIndex)
     {
         if (this.DataGridView == null || rowIndex < 0 || this.OwningColumn == null)
@@ -467,8 +487,22 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Custom implementation of the GetPreferredSize method.
+    /// Calculates the size needed to display up to <see cref="MaxDisplayedItems"/> radio buttons and the widest item text.
     /// </summary>
+    /// <param name="graphics">The graphics context used to measure the radio glyphs and text.</param>
+    /// <param name="cellStyle">The style applied to the cell.</param>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
+    /// <param name="constraintSize">
+    /// The proposed size. A width of 0 requests the preferred width, a height of 0 requests the preferred height, and 0 for both requests both.
+    /// </param>
+    /// <returns>The preferred size, or a size of (-1, -1) when the cell is not attached to a grid.</returns>
+    /// <remarks>
+    /// When only the width is requested, room for the scroll buttons is included if the supplied height cannot show every item.
+    /// Room for an error icon is included when the grid shows cell errors.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the cell is attached to a grid and <paramref name="constraintSize"/> has a negative side, or both sides are greater than 0.
+    /// </exception>
     protected override Size GetPreferredSize(Graphics graphics, DataGridViewCellStyle cellStyle, int rowIndex, Size constraintSize)
     {
         if (this.DataGridView == null)
@@ -541,9 +575,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         return new Size(preferredWidth, preferredHeight);
     }
 
-    /// <summary>
-    /// Returns whether calling the OnKeyDown method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool KeyDownUnsharesRow(KeyEventArgs e, int rowIndex)
     {
         if (!e.Alt && !e.Control && !e.Shift)
@@ -564,9 +596,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         return false;
     }
 
-    /// <summary>
-    /// Returns whether calling the OnKeyUp method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool KeyUpUnsharesRow(KeyEventArgs e, int rowIndex)
     {
         if (!e.Alt && !e.Control && !e.Shift)
@@ -583,9 +613,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         return this.handledKeyDown;
     }
 
-    /// <summary>
-    /// Returns whether calling the OnMouseDown method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool MouseDownUnsharesRow(DataGridViewCellMouseEventArgs e)
     {
         if (this.DataGridView == null)
@@ -629,19 +657,16 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
         return false;
     }
 
-    /// <summary>
-    /// Returns whether calling the OnMouseLeave method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool MouseLeaveUnsharesRow(int rowIndex) => this.pressedItemIndex != -1 && !this.mouseUpHooked;
 
-    /// <summary>
-    /// Returns whether calling the OnMouseUp method would force the owning row to be unshared.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool MouseUpUnsharesRow(DataGridViewCellMouseEventArgs e) => e.Button == MouseButtons.Left && this.pressedItemIndex != -1;
 
     /// <summary>
-    /// Potentially updates the selected item and notifies the grid of the change.
+    /// Selects the radio button under the pointer when the cell is current and being edited, and notifies the grid when the selected item changes.
     /// </summary>
+    /// <param name="e">The event data for the click.</param>
     protected override void OnContentClick(DataGridViewCellEventArgs e)
     {
         if (this.DataGridView == null)
@@ -662,7 +687,7 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Updates the property descriptors when the cell gets attached to the grid.
+    /// Refreshes the display-member and value-member descriptors when the cell is attached to a grid, then calls the base implementation.
     /// </summary>
     protected override void OnDataGridViewChanged()
     {
@@ -676,8 +701,10 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Makes sure that there is a focused item when the cell becomes the current one.
+    /// Focuses the first displayed item when no item has focus, then calls the base implementation.
     /// </summary>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
+    /// <param name="throughMouseClick"><see langword="true"/> when the cell was entered by a mouse click; otherwise, <see langword="false"/>. This override passes the value to the base method and does not otherwise use it.</param>
     protected override void OnEnter(int rowIndex, bool throughMouseClick)
     {
         if (this.focusedItemIndex == -1)
@@ -688,8 +715,10 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Handles the KeyDown notification when it can result in a value change.
+    /// Handles an unmodified Up or Down key so the matching key-up can move the selection.
     /// </summary>
+    /// <param name="e">The key data. <see cref="KeyEventArgs.Handled"/> is set when Up or Down can move the focused item.</param>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
     protected override void OnKeyDown(KeyEventArgs e, int rowIndex)
     {
         if (this.DataGridView == null)
@@ -716,8 +745,10 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Handles the KeyUp notification to change the cell's value.
+    /// Moves the selection to the adjacent item after an unmodified Up or Down key, scrolls that item into view, and invalidates the cell.
     /// </summary>
+    /// <param name="e">The key data. <see cref="KeyEventArgs.Handled"/> is set when the key moves the focused item.</param>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
     protected override void OnKeyUp(KeyEventArgs e, int rowIndex)
     {
         if (this.DataGridView == null)
@@ -779,8 +810,9 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Custom implementation of the MouseDown notification to update the cell's value or scroll the entries.
+    /// Presses the radio button under the pointer, or scrolls the visible items when a scroll button is pressed with the left button.
     /// </summary>
+    /// <param name="e">The mouse event data.</param>
     protected override void OnMouseDown(DataGridViewCellMouseEventArgs e)
     {
         if (this.DataGridView == null)
@@ -831,8 +863,9 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Makes sure the radio button gets hot when the mouse gets over it
+    /// Invalidates the pressed radio glyph when the pointer enters the cell.
     /// </summary>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
     protected override void OnMouseEnter(int rowIndex)
     {
         if (this.DataGridView == null)
@@ -847,8 +880,12 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Invalidates part of the cell as needed
+    /// Clears the tracked pointer location and invalidates the glyph or scroll button that was under the pointer.
     /// </summary>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
+    /// <remarks>
+    /// When a radio button is still pressed, the cell subscribes to the grid's mouse-up event so the press can be released outside the cell.
+    /// </remarks>
     protected override void OnMouseLeave(int rowIndex)
     {
         if (this.DataGridView == null)
@@ -887,8 +924,10 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Invalidates part of the cell as needed
+    /// Tracks the item or scroll button under the pointer and invalidates the parts whose hot state changed.
     /// </summary>
+    /// <param name="e">The mouse event data.</param>
+    /// <remarks>Radio glyphs are left unchanged while the row is read-only.</remarks>
     protected override void OnMouseMove(DataGridViewCellMouseEventArgs e)
     {
         if (this.DataGridView == null)
@@ -932,8 +971,9 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Invalidates the potential pressed radio button.
+    /// Releases the pressed radio button and invalidates it.
     /// </summary>
+    /// <param name="e">The mouse event data. Only the left button clears the press.</param>
     protected override void OnMouseUp(DataGridViewCellMouseEventArgs e)
     {
         if (this.DataGridView == null)
@@ -948,8 +988,19 @@ public class DataGridViewRadioButtonCell : DataGridViewComboBoxCell, IDataGridVi
     }
 
     /// <summary>
-    /// Paints the entire cell.
+    /// Paints the cell as a vertical list of radio buttons, including scroll buttons when not every item fits.
     /// </summary>
+    /// <param name="graphics">The graphics surface to draw on.</param>
+    /// <param name="clipBounds">The clipping rectangle.</param>
+    /// <param name="cellBounds">The bounds of the cell.</param>
+    /// <param name="rowIndex">The index of the row that contains the cell.</param>
+    /// <param name="cellState">The state of the cell.</param>
+    /// <param name="value">The raw cell value.</param>
+    /// <param name="formattedValue">The formatted value used to locate the selected item.</param>
+    /// <param name="errorText">The error text to paint when the grid shows cell errors.</param>
+    /// <param name="cellStyle">The style applied to the cell.</param>
+    /// <param name="advancedBorderStyle">The border style of the cell.</param>
+    /// <param name="paintParts">The parts of the cell that the grid asked to paint.</param>
     protected override void Paint(Graphics graphics,
         Rectangle clipBounds,
         Rectangle cellBounds,

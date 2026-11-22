@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the bootstrap5panel provider.
+/// Writes Bootstrap 5 card markup for panels.
 /// </summary>
 public class Bootstrap5PanelProvider : IPanelProvider
 {
@@ -13,10 +13,10 @@ public class Bootstrap5PanelProvider : IPanelProvider
     #region IPanelProvider Members
 
     /// <summary>
-    /// Begins the panel.
+    /// Writes the opening <c>div</c> for a Bootstrap 5 panel and adds the <c>card</c> class.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="panel">The panel whose attributes are written on the <c>div</c>. Its <see cref="Panel.State"/> is stored for the heading.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void BeginPanel(Panel panel, TextWriter writer)
     {
         this.panel = panel;
@@ -36,11 +36,18 @@ public class Bootstrap5PanelProvider : IPanelProvider
     }
 
     /// <summary>
-    /// Begins the panel section.
+    /// Writes the opening markup for a Bootstrap 5 card section.
+    /// A heading writes an opening <c>div</c> with classes <c>card-header</c> and <c>text-white</c>, plus <c>bg-light</c>, <c>bg-danger</c>, <c>bg-info</c>, <c>bg-dark</c>, <c>bg-success</c>, <c>bg-warning</c>, or <c>bg-primary</c> from the panel state, and then writes <paramref name="title"/>.
+    /// A body writes an opening <c>div</c> with class <c>card-body</c>.
+    /// A footer writes an opening <c>div</c> with class <c>card-footer</c>.
     /// </summary>
-    /// <param name="sectionType">The section type.</param>
-    /// <param name="writer">The writer.</param>
-    /// <param name="title">The title.</param>
+    /// <param name="sectionType">The section to open.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
+    /// <param name="title">The heading text. Body and footer sections do not write it.</param>
+    /// <remarks>
+    /// Call <see cref="BeginPanel"/> first. The heading color is taken from the panel stored by that method.
+    /// <see cref="State.Default"/> uses <c>bg-light</c>, <see cref="State.Danger"/> uses <c>bg-danger</c>, <see cref="State.Info"/> uses <c>bg-info</c>, <see cref="State.Inverse"/> uses <c>bg-dark</c>, <see cref="State.Success"/> uses <c>bg-success</c>, <see cref="State.Warning"/> uses <c>bg-warning</c>, and <see cref="State.Primary"/> uses <c>bg-primary</c>.
+    /// </remarks>
     public void BeginPanelSection(PanelSectionType sectionType, TextWriter writer, string title = null)
     {
         string headerClass = panel.State switch
@@ -71,17 +78,17 @@ public class Bootstrap5PanelProvider : IPanelProvider
     }
 
     /// <summary>
-    /// Performs the end panel operation.
+    /// Writes the closing <c>div</c> tag for the panel opened by <see cref="BeginPanel"/>.
     /// </summary>
-    /// <param name="panel">The panel.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="panel">The panel being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndPanel(Panel panel, TextWriter writer) => writer.Write("</div>");
 
     /// <summary>
-    /// Performs the end panel section operation.
+    /// Writes the closing <c>div</c> tag for the section opened by <see cref="BeginPanelSection"/>.
     /// </summary>
-    /// <param name="sectionType">The section type.</param>
-    /// <param name="writer">The writer.</param>
+    /// <param name="sectionType">The section being closed. The value is not read.</param>
+    /// <param name="writer">The writer that receives the markup.</param>
     public void EndPanelSection(PanelSectionType sectionType, TextWriter writer) => writer.Write("</div>");
 
     #endregion IPanelProvider Members

@@ -5,13 +5,13 @@ using System.Diagnostics;
 namespace Extenso.Windows.Forms.Controls;
 
 /// <summary>
-/// Custom column type dedicated to the DataGridViewRadioButtonCell cell type.
+/// Hosts <see cref="DataGridViewRadioButtonCell"/> cells that display a list of radio buttons.
 /// </summary>
 [DebuggerDisplay("Name = {Name}, Index = {Index}")]
 public class DataGridViewRadioButtonColumn : DataGridViewColumn
 {
     /// <summary>
-    /// Column constructor that uses a default DataGridViewRadioButtonCell cell for its CellTemplate.
+    /// Initializes a new instance of the <see cref="DataGridViewRadioButtonColumn"/> class whose template is a <see cref="DataGridViewRadioButtonCell"/>.
     /// </summary>
     public DataGridViewRadioButtonColumn()
         : base(new DataGridViewRadioButtonCell())
@@ -19,8 +19,12 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Represents the implicit cell that gets cloned when adding rows to the grid.
+    /// Gets or sets the template used to create cells for the column.
     /// </summary>
+    /// <exception cref="InvalidCastException">
+    /// Thrown when the assigned value is not <see langword="null"/> and is not a <see cref="DataGridViewRadioButtonCell"/> or a type derived from it.
+    /// The exception message names the type <c>DataGridViewRadioButtonElements.DataGridViewRadioButtonCell</c>.
+    /// </exception>
     [
         Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)
@@ -40,8 +44,10 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the DataSource property of the DataGridViewRadioButtonCell cell type.
+    /// Gets or sets the data source that populates the radio buttons in every cell of the column.
     /// </summary>
+    /// <remarks>The value is copied to the template cell and to each existing <see cref="DataGridViewRadioButtonCell"/>, and the column is then invalidated.</remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         AttributeProvider(typeof(IListSource)),
         Category("Data"),
@@ -82,8 +88,10 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the DisplayMember property of the DataGridViewRadioButtonCell cell type.
+    /// Gets or sets the property or column that supplies the text shown beside each radio button.
     /// </summary>
+    /// <remarks>The value is copied to the template cell and to each existing <see cref="DataGridViewRadioButtonCell"/>, and the column is then invalidated.</remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         DefaultValue(""),
@@ -123,8 +131,13 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Replicates the Items property of the DataGridViewRadioButtonCell cell type.
+    /// Gets the items used as radio-button entries on the template cell.
     /// </summary>
+    /// <remarks>
+    /// Changes to this collection are not copied to cells that already exist.
+    /// Call <see cref="NotifyItemsCollectionChanged"/> after editing the collection.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         Description("The collection of objects used as entries for the radio buttons."),
@@ -136,8 +149,14 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
                 : RadioButtonCellTemplate.Items;
 
     /// <summary>
-    /// Replicates the MaxDisplayedItems property of the DataGridViewRadioButtonCell cell type.
+    /// Gets or sets the maximum number of radio buttons displayed in each cell of the column.
     /// </summary>
+    /// <remarks>
+    /// The default is 3, and the value must be from 1 through 100.
+    /// The setter updates the template through <see cref="DataGridViewRadioButtonCell.MaxDisplayedItems"/> and updates existing cells without invalidating them individually, then invalidates the column once.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is less than 1 or greater than 100.</exception>
     [
         Category("Behavior"),
         DefaultValue(DataGridViewRadioButtonCell.DATAGRIDVIEWRADIOBUTTONCELL_defaultMaxDisplayedItems),
@@ -174,13 +193,15 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Small utility function that returns the template cell as a DataGridViewRadioButtonCell.
+    /// Gets the template cell as a <see cref="DataGridViewRadioButtonCell"/>.
     /// </summary>
     private DataGridViewRadioButtonCell RadioButtonCellTemplate => (DataGridViewRadioButtonCell)this.CellTemplate;
 
     /// <summary>
-    /// Replicates the ValueMember property of the DataGridViewRadioButtonCell cell type.
+    /// Gets or sets the property or column that supplies the value stored for the selected radio button.
     /// </summary>
+    /// <remarks>The value is copied to the template cell and to each existing <see cref="DataGridViewRadioButtonCell"/>, and the column is then invalidated.</remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="CellTemplate"/> is <see langword="null"/>. The exception message is "Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate."</exception>
     [
         Category("Data"),
         DefaultValue(""),
@@ -220,9 +241,9 @@ public class DataGridViewRadioButtonColumn : DataGridViewColumn
     }
 
     /// <summary>
-    /// Call this public method when the Items collection of this column's CellTemplate was changed.
-    /// Updates the items collection of each existing DataGridViewRadioButtonCell in the column.
+    /// Copies the template cell's items onto every existing <see cref="DataGridViewRadioButtonCell"/> in the column and invalidates the column.
     /// </summary>
+    /// <remarks>The method does nothing when the column does not belong to a <see cref="DataGridView"/>. Each target cell's items are cleared and then replaced.</remarks>
     public void NotifyItemsCollectionChanged()
     {
         if (this.DataGridView != null)

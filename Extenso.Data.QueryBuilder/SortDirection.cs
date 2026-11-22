@@ -1,17 +1,17 @@
 ﻿namespace Extenso.Data.QueryBuilder;
 
 /// <summary>
-/// Specifies the sort direction.
+/// Specifies the direction of one <c>ORDER BY</c> expression.
 /// </summary>
 public enum SortDirection : byte
 {
     /// <summary>
-    /// The ascending value.
+    /// Sorts from lowest to highest and emits <c>ASC</c>.
     /// </summary>
     Ascending = 0,
 
     /// <summary>
-    /// The descending value.
+    /// Sorts from highest to lowest and emits <c>DESC</c>.
     /// </summary>
     Descending = 1
 }

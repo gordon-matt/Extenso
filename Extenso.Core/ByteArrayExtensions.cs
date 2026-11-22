@@ -104,9 +104,9 @@ public static class ByteArrayExtensions
         //}
 
         /// <summary>
-        /// Creates a new non-resizable instance of the System.IO.MemoryStream class based on the specified byte array.
+        /// Creates a new non-resizable instance of the <see cref="MemoryStream"/> class based on the specified byte array.
         /// </summary>
-        /// <returns>A System.IO.MemoryStream based on the specified byte array.</returns>
+        /// <returns>A <see cref="MemoryStream"/> based on the specified byte array.</returns>
         public MemoryStream ToStream() => new(source);
 
         /// <summary>

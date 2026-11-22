@@ -5,19 +5,24 @@ using Microsoft.EntityFrameworkCore.Query;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Represents the mapped entity framework repository.
+/// An <see cref="IMappedRepository{TModel, TEntity}"/> that inserts, updates, and deletes entities with Entity Framework Core and maps them to models.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
+/// <typeparam name="TModel">The model type accepted from and returned to callers.</typeparam>
+/// <typeparam name="TEntity">The entity type stored in the database. It must implement <see cref="IEntity"/>.</typeparam>
+/// <remarks>
+/// Each operation creates a <see cref="DbContext"/> from <see cref="IDbContextFactory"/> and disposes it after the save or bulk command.
+/// Models are mapped to entities before a change. Insert and instance update map the saved entity back to a model.
+/// Predicate deletes, <see cref="DeleteAll"/>, and property-setter updates change rows in the database without loading entities.
+/// </remarks>
 public class MappedEntityFrameworkRepository<TModel, TEntity> : ReadOnlyMappedEntityFrameworkRepository<TModel, TEntity>, IMappedRepository<TModel, TEntity>, IEntityFrameworkRepository
     where TModel : class
     where TEntity : class, IEntity
 {
     /// <summary>
-    /// Initializes a new instance of the MappedEntityFrameworkRepository class.
+    /// Initializes a new instance of the <see cref="MappedEntityFrameworkRepository{TModel, TEntity}"/> class.
     /// </summary>
-    /// <param name="contextFactory">The context factory.</param>
-    /// <param name="mapper">The mapper.</param>
+    /// <param name="contextFactory">The factory that creates a <see cref="DbContext"/> for each operation.</param>
+    /// <param name="mapper">The mapper that converts between <typeparamref name="TEntity"/> and <typeparamref name="TModel"/>.</param>
     public MappedEntityFrameworkRepository(
         IDbContextFactory contextFactory,
         IEntityModelMapper<TEntity, TModel> mapper)

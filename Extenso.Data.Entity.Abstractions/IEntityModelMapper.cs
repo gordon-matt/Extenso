@@ -4,82 +4,82 @@ using Microsoft.EntityFrameworkCore.Query;
 namespace Extenso.Data.Entity;
 
 /// <summary>
-/// Defines the contract for the entity model mapper.
+/// Translates models, entities, and query expressions between <typeparamref name="TModel"/> and <typeparamref name="TEntity"/>.
 /// </summary>
-/// <typeparam name="TEntity">The type of the entity.</typeparam>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TEntity">The entity type stored by a repository.</typeparam>
+/// <typeparam name="TModel">The model type exposed to callers.</typeparam>
 public interface IEntityModelMapper<TEntity, TModel>
 {
     /// <summary>
-    /// Maps the include.
+    /// Translates an include expression written against a <typeparamref name="TModel"/> query into a function that includes the same data on a <typeparamref name="TEntity"/> query.
     /// </summary>
-    /// <param name="includeExpression">The include expression.</param>
-    /// <returns>The include.</returns>
+    /// <param name="includeExpression">The include expression written against the model query.</param>
+    /// <returns>A function that applies the translated includes to an entity query.</returns>
     Func<IQueryable<TEntity>, IQueryable<TEntity>> MapInclude(Expression<Func<IQueryable<TModel>, IQueryable<TModel>>> includeExpression);
 
     /// <summary>
-    /// Maps the include.
+    /// Translates a related-data path from <typeparamref name="TModel"/> to <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <typeparam name="TProperty">The type of the property.</typeparam>
-    /// <param name="includeExpression">The include expression.</param>
-    /// <returns>The include.</returns>
+    /// <typeparam name="TProperty">The type of the related data.</typeparam>
+    /// <param name="includeExpression">The path written against the model.</param>
+    /// <returns>The same path written against the entity.</returns>
     Expression<Func<TEntity, TProperty>> MapInclude<TProperty>(Expression<Func<TModel, TProperty>> includeExpression);
 
     /// <summary>
-    /// Maps the order by.
+    /// Translates an ordering expression written against a <typeparamref name="TModel"/> query into a function that orders a <typeparamref name="TEntity"/> query.
     /// </summary>
-    /// <param name="includeExpression">The include expression.</param>
-    /// <returns>The order.</returns>
+    /// <param name="includeExpression">The ordering expression written against the model query.</param>
+    /// <returns>A function that applies the translated ordering to an entity query.</returns>
     Func<IQueryable<TEntity>, IQueryable<TEntity>> MapOrderBy(Expression<Func<IQueryable<TModel>, IQueryable<TModel>>> includeExpression);
 
     /// <summary>
-    /// Maps the predicate.
+    /// Translates a filter written against <typeparamref name="TModel"/> into a filter written against <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <param name="predicate">The predicate to apply.</param>
-    /// <returns>The predicate.</returns>
+    /// <param name="predicate">The filter written against the model.</param>
+    /// <returns>The same filter written against the entity.</returns>
     Expression<Func<TEntity, bool>> MapPredicate(Expression<Func<TModel, bool>> predicate);
 
     /// <summary>
-    /// Maps the projection.
+    /// Translates a projection written against <typeparamref name="TModel"/> into a projection written against <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <param name="projectionExpression">The projection expression.</param>
-    /// <returns>The projection.</returns>
+    /// <typeparam name="TResult">The type of the projected value.</typeparam>
+    /// <param name="projectionExpression">The projection written against the model.</param>
+    /// <returns>The same projection written against the entity.</returns>
     Expression<Func<TEntity, TResult>> MapProjection<TResult>(Expression<Func<TModel, TResult>> projectionExpression);
 
     /// <summary>
-    /// Maps the query.
+    /// Projects an entity query to a model query.
     /// </summary>
-    /// <param name="query">The query.</param>
-    /// <returns>The query.</returns>
+    /// <param name="query">The entity query to project.</param>
+    /// <returns>A query that yields a <typeparamref name="TModel"/> for each <typeparamref name="TEntity"/>.</returns>
     IQueryable<TModel> MapQuery(IQueryable<TEntity> query);
 
     /// <summary>
-    /// Maps the update.
+    /// Translates an update expression written against <typeparamref name="TModel"/> into an update expression written against <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <param name="updateExpression">The update expression.</param>
-    /// <returns>The update.</returns>
+    /// <param name="updateExpression">The update expression written against the model.</param>
+    /// <returns>The same update written against the entity.</returns>
     Expression<Func<TEntity, TEntity>> MapUpdate(Expression<Func<TModel, TModel>> updateExpression);
 
     /// <summary>
-    /// Maps SetPropertyCalls from TModel to TEntity for use with ExecuteUpdate operations.
+    /// Translates bulk-update property assignments from <typeparamref name="TModel"/> to <typeparamref name="TEntity"/>.
     /// </summary>
-    /// <param name="setPropertyCalls">The SetPropertyCalls expression for TModel</param>
-    /// <returns>A SetPropertyCalls expression for TEntity</returns>
+    /// <param name="setPropertyCalls">The property assignments written against the model.</param>
+    /// <returns>The same assignments written against the entity, for a bulk update that does not load entities.</returns>
     Expression<Action<UpdateSettersBuilder<TEntity>>> MapSetPropertyCalls(
         Expression<Action<UpdateSettersBuilder<TModel>>> setPropertyCalls);
 
     /// <summary>
-    /// Converts the value to the entity.
+    /// Maps <paramref name="model"/> to an entity.
     /// </summary>
-    /// <param name="model">The model.</param>
-    /// <returns>The entity.</returns>
+    /// <param name="model">The model to convert.</param>
+    /// <returns>The entity produced from <paramref name="model"/>.</returns>
     TEntity ToEntity(TModel model);
 
     /// <summary>
-    /// Converts the value to the model.
+    /// Maps <paramref name="entity"/> to a model.
     /// </summary>
-    /// <param name="entity">The entity.</param>
-    /// <returns>The model.</returns>
+    /// <param name="entity">The entity to convert.</param>
+    /// <returns>The model produced from <paramref name="entity"/>.</returns>
     TModel ToModel(TEntity entity);
 }

@@ -3,27 +3,30 @@
 namespace Extenso.AspNetCore.Mvc.ExtensoUI;
 
 /// <summary>
-/// Represents the panel.
+/// Represents a panel whose opening and closing markup is written by the active <see cref="IPanelProvider"/>.
 /// </summary>
 [DebuggerDisplay("Id = {Id}")]
 public class Panel : HtmlElement
 {
     /// <summary>
-    /// Gets or sets the identifier.
+    /// Gets the <c>id</c> attribute written on the panel element.
     /// </summary>
     public string Id { get; private set; }
 
     /// <summary>
-    /// Gets or sets the state.
+    /// Gets the <see cref="Extenso.AspNetCore.Mvc.ExtensoUI.State"/> that selects the panel's emphasis.
     /// </summary>
     public State State { get; private set; }
 
     /// <summary>
-    /// Initializes a new instance of the Panel class.
+    /// Initializes the panel, assigns <paramref name="id"/> and <paramref name="state"/>, and copies <paramref name="htmlAttributes"/>.
     /// </summary>
-    /// <param name="id">The identifier.</param>
-    /// <param name="state">The state.</param>
-    /// <param name="htmlAttributes">The HTML attributes.</param>
+    /// <param name="id">The element identifier, or <see langword="null"/> to generate one in the form <c>panel-{guid}</c>.</param>
+    /// <param name="state">The visual emphasis. The default is <see cref="State.Primary"/>.</param>
+    /// <param name="htmlAttributes">An anonymous object of additional HTML attributes, or <see langword="null"/>.</param>
+    /// <remarks>
+    /// An empty <paramref name="id"/> is kept. The assigned identifier replaces an <c>id</c> value supplied in <paramref name="htmlAttributes"/>.
+    /// </remarks>
     public Panel(string id = null, State state = State.Primary, object htmlAttributes = null)
         : base(htmlAttributes)
     {
